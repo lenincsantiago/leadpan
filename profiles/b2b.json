@@ -1,0 +1,156 @@
+{
+  "id": "b2b",
+  "version": 1,
+  "baseId": "b2b",
+  "baseVersion": 1,
+  "name": {
+    "pt-BR": "Vendo produtos ou serviços para empresas",
+    "en-US": "I sell products or services to businesses"
+  },
+  "description": {
+    "pt-BR": "O lead bom é a empresa movimentada, com muitas avaliações e contato fácil.",
+    "en-US": "A good lead is a busy business with many reviews and easy contact."
+  },
+  "sells": "recurring",
+  "me": "",
+  "business": "",
+  "city": "",
+  "goalPerMonth": 0,
+  "clientTypes": [
+    "restaurants",
+    "clinics",
+    "dentists",
+    "schools",
+    "gyms",
+    "hotels"
+  ],
+  "searchDefaults": {
+    "noWebsite": false,
+    "hasPhone": true,
+    "minRating": null,
+    "minReviews": 20
+  },
+  "signals": {
+    "noWebsite": 0,
+    "poorSite": 0,
+    "lowRating": 0,
+    "manyReviews": 30,
+    "hasEmail": 15
+  },
+  "nuggetMin": 60,
+  "fields": {
+    "siteStatus": false,
+    "siteCost": false,
+    "packageName": true,
+    "monthlyRevenue": true,
+    "noSiteCard": false
+  },
+  "messageLang": "pt-BR",
+  "cadence": {
+    "first": 2,
+    "offer": 2,
+    "follow_up": 6,
+    "last": 0,
+    "proposal": 3
+  },
+  "defaultPain": {
+    "pt-BR": "Toda empresa quer comprar bem e receber no prazo.",
+    "en-US": "Every business wants to buy well and receive on time."
+  },
+  "praise": {
+    "pt-BR": {
+      "withReviews": "Vi que vocês têm nota {rating} no Google com {reviews} avaliações, parabéns pelo trabalho.",
+      "noReviews": "Vi que vocês têm nota {rating} no Google, parabéns pelo trabalho."
+    },
+    "en-US": {
+      "withReviews": "I saw you have a {rating} rating on Google with {reviews} reviews, congratulations on the great work.",
+      "noReviews": "I saw you have a {rating} rating on Google, congratulations on the great work."
+    }
+  },
+  "messages": {
+    "first": {
+      "pt-BR": [
+        {
+          "text": "Oi, tudo bem? Aqui é {me}, {business}. Estou apresentando nossos produtos e serviços para empresas como a {n}. {praise} Posso te fazer uma pergunta rápida sobre como vocês compram hoje?"
+        }
+      ],
+      "en-US": [
+        {
+          "text": "Hi, how are you? This is {me}, {business}. I am introducing our products and services to businesses like {n}. {praise} Can I ask you a quick question about how you buy today?"
+        }
+      ]
+    },
+    "offer": {
+      "pt-BR": [
+        {
+          "text": "Obrigado por responder! Posso te enviar uma proposta sem compromisso para a {n}, com preços e condições de entrega?"
+        }
+      ],
+      "en-US": [
+        {
+          "text": "Thanks for replying! Can I send {n} a no-obligation proposal with prices and delivery terms?"
+        }
+      ]
+    },
+    "follow_up": {
+      "pt-BR": [
+        {
+          "text": "Oi! Só passando para avisar que a proposta para a {n} está pronta. Posso te mandar agora?"
+        }
+      ],
+      "en-US": [
+        {
+          "text": "Hi! Just letting you know the proposal for {n} is ready. Can I send it now?"
+        }
+      ]
+    },
+    "last": {
+      "pt-BR": [
+        {
+          "text": "Oi, tudo bem? Para não te incomodar, esta é minha última mensagem por aqui. Se um dia a {n} quiser uma nova cotação, é só me chamar. Abraço!"
+        }
+      ],
+      "en-US": [
+        {
+          "text": "Hi, how are you? So I don't bother you, this is my last message here. If {n} ever wants a new quote, just let me know. Best regards!"
+        }
+      ]
+    },
+    "proposal": {
+      "pt-BR": [
+        {
+          "text": "Oi! Conseguiu analisar a proposta para a {n}? Posso tirar dúvidas ou ajustar as condições."
+        }
+      ],
+      "en-US": [
+        {
+          "text": "Hi! Did you get a chance to look at the proposal for {n}? I can answer questions or adjust the terms."
+        }
+      ]
+    }
+  },
+  "proposal": {
+    "pt-BR": [
+      {
+        "text": "Proposta para {n}\n\nModelo: pedido único\nValor: {value}\nPrazo: {deadline}\n\nComo funciona:\n1. Você aprova a proposta.\n2. Eu entrego e acompanho o primeiro pedido.\n3. Ajustamos juntos o que precisar.\n\nPosso seguir com essa proposta?",
+        "when": {
+          "sells": "once"
+        }
+      },
+      {
+        "text": "Proposta para {n}\n\nModelo: fornecimento mensal\nValor mensal: {monthly}\nPrazo: {deadline}\n\nComo funciona:\n1. Você aprova a proposta.\n2. Eu entrego e acompanho o primeiro pedido.\n3. Ajustamos juntos o que precisar.\n\nPosso seguir com essa proposta?"
+      }
+    ],
+    "en-US": [
+      {
+        "text": "Proposal for {n}\n\nModel: one-time order\nAmount: {value}\nTimeline: {deadline}\n\nHow it works:\n1. You approve the proposal.\n2. I deliver and follow up on the first order.\n3. We adjust whatever is needed together.\n\nShall I go ahead with this proposal?",
+        "when": {
+          "sells": "once"
+        }
+      },
+      {
+        "text": "Proposal for {n}\n\nModel: monthly supply\nMonthly amount: {monthly}\nTimeline: {deadline}\n\nHow it works:\n1. You approve the proposal.\n2. I deliver and follow up on the first order.\n3. We adjust whatever is needed together.\n\nShall I go ahead with this proposal?"
+      }
+    ]
+  }
+}

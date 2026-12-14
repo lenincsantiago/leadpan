@@ -1,0 +1,16 @@
+# Dados privados do usuario (nunca vao para o repositorio)
+private/
+data/
+*.db
+web-leads-backup*
+.superpowers/
+.env
+__pycache__/
+*.pyc
+
+# Prototipo original na raiz: sai daqui quando o dono confirmar o backup novo
+/index.html
+/Web_Leads_CRM_Final.html
+
+# capturas e folhas da skill de design
+.taste-skill/

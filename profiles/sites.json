@@ -1,0 +1,233 @@
+{
+  "id": "sites",
+  "version": 1,
+  "baseId": "sites",
+  "baseVersion": 1,
+  "name": {
+    "pt-BR": "Vendo sites e marketing digital",
+    "en-US": "I sell websites and digital marketing"
+  },
+  "description": {
+    "pt-BR": "O lead bom é a empresa sem site ou com site ruim.",
+    "en-US": "A good lead is a business with no website or a poor one."
+  },
+  "sells": "once",
+  "me": "",
+  "business": "",
+  "city": "",
+  "goalPerMonth": 0,
+  "clientTypes": [
+    "dentists",
+    "clinics",
+    "lawyers",
+    "restaurants",
+    "beauty",
+    "garages",
+    "pets",
+    "shops",
+    "schools",
+    "gyms",
+    "hotels",
+    "travel",
+    "realestate"
+  ],
+  "searchDefaults": {
+    "noWebsite": true,
+    "hasPhone": true,
+    "minRating": null,
+    "minReviews": null
+  },
+  "signals": {
+    "noWebsite": 35,
+    "poorSite": 25,
+    "lowRating": 0,
+    "manyReviews": 0,
+    "hasEmail": 0
+  },
+  "nuggetMin": 60,
+  "fields": {
+    "siteStatus": true,
+    "siteCost": true,
+    "packageName": true,
+    "monthlyRevenue": true,
+    "noSiteCard": true
+  },
+  "messageLang": "pt-BR",
+  "cadence": {
+    "first": 2,
+    "offer": 2,
+    "follow_up": 6,
+    "last": 0,
+    "proposal": 3
+  },
+  "defaultPain": {
+    "pt-BR": "Hoje o cliente pesquisa e compara pelo celular antes de escolher.",
+    "en-US": "Today customers search and compare on their phone before choosing."
+  },
+  "praise": {
+    "pt-BR": {
+      "withReviews": "Vi que vocês têm nota {rating} no Google com {reviews} avaliações, parabéns pelo trabalho.",
+      "noReviews": "Vi que vocês têm nota {rating} no Google, parabéns pelo trabalho."
+    },
+    "en-US": {
+      "withReviews": "I saw you have a {rating} rating on Google with {reviews} reviews, congratulations on the great work.",
+      "noReviews": "I saw you have a {rating} rating on Google, congratulations on the great work."
+    }
+  },
+  "messages": {
+    "first": {
+      "pt-BR": [
+        {
+          "text": "Oi, tudo bem? Aqui é {me}, {business}. Tentei falar com a {n} por ligação agora há pouco. {praise} Posso te fazer uma pergunta rápida sobre o site de vocês?"
+        }
+      ],
+      "en-US": [
+        {
+          "text": "Hi, how are you? This is {me}, {business}. I tried calling {n} a moment ago. {praise} Can I ask you a quick question about your website?"
+        }
+      ]
+    },
+    "offer": {
+      "pt-BR": [
+        {
+          "text": "Obrigado por responder! Vi que a {n} ainda não tem um site próprio. {pain} Eu crio sites modernos e rápidos no celular. Posso te mostrar um exemplo?",
+          "when": {
+            "site": "none",
+            "formal": true
+          }
+        },
+        {
+          "text": "Obrigado por responder! Vi o site da {n} e pensei em melhorias para ele ficar mais rápido e claro no celular. {pain} Eu crio sites modernos e rápidos no celular. Posso te mostrar um exemplo?",
+          "when": {
+            "site": "has",
+            "formal": true
+          }
+        },
+        {
+          "text": "Obrigado por responder! Vi que a {n} ainda não tem um site próprio. {pain} Eu crio sites modernos, com animação e rápidos no celular. Posso te mostrar um exemplo?",
+          "when": {
+            "site": "none"
+          }
+        },
+        {
+          "text": "Obrigado por responder! Vi o site da {n} e pensei em melhorias para ele ficar mais rápido e claro no celular. {pain} Eu crio sites modernos, com animação e rápidos no celular. Posso te mostrar um exemplo?"
+        }
+      ],
+      "en-US": [
+        {
+          "text": "Thanks for replying! I noticed {n} does not have its own website yet. {pain} I build modern websites that load fast on phones. Can I show you an example?",
+          "when": {
+            "site": "none",
+            "formal": true
+          }
+        },
+        {
+          "text": "Thanks for replying! I looked at the website of {n} and thought of ways to make it faster and clearer on phones. {pain} I build modern websites that load fast on phones. Can I show you an example?",
+          "when": {
+            "site": "has",
+            "formal": true
+          }
+        },
+        {
+          "text": "Thanks for replying! I noticed {n} does not have its own website yet. {pain} I build modern, animated websites that load fast on phones. Can I show you an example?",
+          "when": {
+            "site": "none"
+          }
+        },
+        {
+          "text": "Thanks for replying! I looked at the website of {n} and thought of ways to make it faster and clearer on phones. {pain} I build modern, animated websites that load fast on phones. Can I show you an example?"
+        }
+      ]
+    },
+    "follow_up": {
+      "pt-BR": [
+        {
+          "text": "Oi! Só passando para avisar que já deixei um exemplo pronto para a {n}, sem compromisso. Posso te mandar o link?"
+        }
+      ],
+      "en-US": [
+        {
+          "text": "Hi! Just letting you know I already have an example ready for {n}, no strings attached. Can I send you the link?"
+        }
+      ]
+    },
+    "last": {
+      "pt-BR": [
+        {
+          "text": "Oi, tudo bem? Para não te incomodar, esta é minha última mensagem por aqui. Se um dia a {n} quiser um site novo, é só me chamar. Abraço!"
+        }
+      ],
+      "en-US": [
+        {
+          "text": "Hi, how are you? So I don't bother you, this is my last message here. If {n} ever wants a new website, just let me know. Best regards!"
+        }
+      ]
+    },
+    "proposal": {
+      "pt-BR": [
+        {
+          "text": "Oi! Conseguiu analisar a proposta para a {n}? Posso tirar dúvidas ou ajustar o escopo."
+        }
+      ],
+      "en-US": [
+        {
+          "text": "Hi! Did you get a chance to look at the proposal for {n}? I can answer questions or adjust the scope."
+        }
+      ]
+    }
+  },
+  "proposal": {
+    "pt-BR": [
+      {
+        "text": "Proposta de site para {n}\n\nModelo: assinatura, sem taxa de criação\nMensalidade: {monthly}\nPrazo de entrega: {deadline}\n\nComo funciona:\n1. Você aprova o exemplo e assinamos o contrato.\n2. Eu monto o site e você revisa cada parte.\n3. Publicamos e deixo tudo funcionando.\n\nEnquanto a {n} não tem site, quem pesquisa pelo celular compara os concorrentes e não encontra vocês.\nPosso seguir com essa proposta?",
+        "when": {
+          "sells": "recurring",
+          "site": "none"
+        }
+      },
+      {
+        "text": "Proposta de site para {n}\n\nModelo: assinatura, sem taxa de criação\nMensalidade: {monthly}\nPrazo de entrega: {deadline}\n\nComo funciona:\n1. Você aprova o exemplo e assinamos o contrato.\n2. Eu monto o site e você revisa cada parte.\n3. Publicamos e deixo tudo funcionando.\n\nEnquanto o site da {n} não melhora, quem pesquisa pelo celular pode escolher um concorrente com o site mais claro.\nPosso seguir com essa proposta?",
+        "when": {
+          "sells": "recurring",
+          "site": "has"
+        }
+      },
+      {
+        "text": "Proposta de site para {n}\n\nModelo: site próprio\nCriação do site: {value}\nManutenção mensal: {monthly}\nPrazo de entrega: {deadline}\n\nComo funciona:\n1. Você aprova o exemplo e assinamos o contrato.\n2. Eu monto o site e você revisa cada parte.\n3. Publicamos e deixo tudo funcionando.\n\nEnquanto a {n} não tem site, quem pesquisa pelo celular compara os concorrentes e não encontra vocês.\nPosso seguir com essa proposta?",
+        "when": {
+          "sells": "once",
+          "site": "none"
+        }
+      },
+      {
+        "text": "Proposta de site para {n}\n\nModelo: site próprio\nCriação do site: {value}\nManutenção mensal: {monthly}\nPrazo de entrega: {deadline}\n\nComo funciona:\n1. Você aprova o exemplo e assinamos o contrato.\n2. Eu monto o site e você revisa cada parte.\n3. Publicamos e deixo tudo funcionando.\n\nEnquanto o site da {n} não melhora, quem pesquisa pelo celular pode escolher um concorrente com o site mais claro.\nPosso seguir com essa proposta?"
+      }
+    ],
+    "en-US": [
+      {
+        "text": "Website proposal for {n}\n\nModel: subscription, no setup fee\nMonthly fee: {monthly}\nDelivery time: {deadline}\n\nHow it works:\n1. You approve the example and we sign the contract.\n2. I build the site and you review each part.\n3. We publish it and I keep everything running.\n\nWhile {n} has no website, people searching on their phone compare the competitors and do not find you.\nShall I go ahead with this proposal?",
+        "when": {
+          "sells": "recurring",
+          "site": "none"
+        }
+      },
+      {
+        "text": "Website proposal for {n}\n\nModel: subscription, no setup fee\nMonthly fee: {monthly}\nDelivery time: {deadline}\n\nHow it works:\n1. You approve the example and we sign the contract.\n2. I build the site and you review each part.\n3. We publish it and I keep everything running.\n\nUntil the website of {n} improves, people searching on their phone may choose a competitor with a clearer site.\nShall I go ahead with this proposal?",
+        "when": {
+          "sells": "recurring",
+          "site": "has"
+        }
+      },
+      {
+        "text": "Website proposal for {n}\n\nModel: your own website\nWebsite creation: {value}\nMonthly maintenance: {monthly}\nDelivery time: {deadline}\n\nHow it works:\n1. You approve the example and we sign the contract.\n2. I build the site and you review each part.\n3. We publish it and I keep everything running.\n\nWhile {n} has no website, people searching on their phone compare the competitors and do not find you.\nShall I go ahead with this proposal?",
+        "when": {
+          "sells": "once",
+          "site": "none"
+        }
+      },
+      {
+        "text": "Website proposal for {n}\n\nModel: your own website\nWebsite creation: {value}\nMonthly maintenance: {monthly}\nDelivery time: {deadline}\n\nHow it works:\n1. You approve the example and we sign the contract.\n2. I build the site and you review each part.\n3. We publish it and I keep everything running.\n\nUntil the website of {n} improves, people searching on their phone may choose a competitor with a clearer site.\nShall I go ahead with this proposal?"
+      }
+    ]
+  }
+}

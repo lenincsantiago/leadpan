@@ -1,0 +1,8 @@
+﻿title,phone,emails,website,category,address,review_rating,review_count,link,cid,place_id,latitude,longitude,instagram,facebook,linkedin,tiktok,youtube,x
+Agência Falsa Um,(00) 90000-1001,"um@exemplo.invalid, dois@exemplo.invalid",https://um.exemplo.invalid,Agência de viagens,"Rua Falsa, 10 - Centro, Cidade Falsa - XX",4.8,120,https://www.google.com/maps?cid=111,111,PID-1,-27.1,-48.1,https://instagram.com/umfalso,,,,,
+Agência Falsa Dois,(00) 90000-1002,,,Agência de viagens,"Av. Teste, 20 - Bairro Dois, Cidade Falsa - XX","4,5",30,https://www.google.com/maps?cid=222,222,PID-2,-27.2,-48.2,,,,,,
+Agência Falsa Três,(00) 90000-1003,,https://tres.exemplo.invalid,Agência de viagens,"Rua Três, 3",,,https://www.google.com/maps?cid=333,,,,,,,,,,
+Agência Falsa Quatro,,,,Agência de viagens,"Rua Quatro, 4",3.9,7,,,,,,,,,,,
+"'=HYPERLINK(""http://x.invalid"",""y"")",(00) 90000-1005,,,Agência de viagens,"Rua Cinco, 5
+Bloco B - Centro, Cidade Falsa - XX",5.0,2,,,PID-5,,,,,,,,
+Agência Falsa Um,(00) 90000-1001,,https://um.exemplo.invalid,Agência de viagens,"Rua Falsa, 10 - Centro, Cidade Falsa - XX",4.8,120,https://www.google.com/maps?cid=111,111,PID-1,-27.1,-48.1,,,,,,

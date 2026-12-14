@@ -1,0 +1,28 @@
+name: Perfil novo / New profile
+description: Sugira um perfil de prospecção para um ramo novo / Suggest a prospecting profile for a new field
+labels: ["profile"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Veja o guia / See the guide: `docs/profiles.md`. Para enviar o arquivo pronto, abra um pull request em `profiles/`. / To send the finished file, open a pull request in `profiles/`.
+
+        **Não cole dados pessoais / Do not paste personal data** (nomes, telefones ou e-mails reais). Use só textos genéricos com marcadores como `{n}` e `{me}`. / Use generic texts with placeholders such as `{n}` and `{me}`.
+  - type: input
+    id: field
+    attributes:
+      label: Ramo / Field
+      description: "Ex.: advogados, academias, produtos de limpeza / e.g. lawyers, gyms, cleaning supplies"
+    validations:
+      required: true
+  - type: textarea
+    id: who
+    attributes:
+      label: Para quem serve e quem é o cliente ideal / Who it is for and the ideal client
+    validations:
+      required: true
+  - type: textarea
+    id: json
+    attributes:
+      label: Arquivo JSON do perfil (opcional) / Profile JSON (optional)
+      render: json

@@ -1,0 +1,30 @@
+name: Bug / Erro
+description: Algo não funciona como esperado / Something is not working as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Escreva em português ou em inglês. / Write in Portuguese or English.
+
+        **Não cole dados pessoais / Do not paste personal data** (nomes, telefones ou e-mails de pessoas ou empresas reais). Use dados falsos. / Use fake data.
+  - type: textarea
+    id: what
+    attributes:
+      label: O que aconteceu? / What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Como repetir / Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: O que você esperava? / What did you expect?
+  - type: input
+    id: env
+    attributes:
+      label: Versão do Python, sistema e navegador / Python version, OS and browser

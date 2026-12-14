@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f3f5f6">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="CRM para organização de leads e prospecção comercial de criação de sites.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<title>Leadpan</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/shell.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/screens.css">
+<link rel="stylesheet" href="css/motion.css">
+</head>
+<body>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<div class="shell">
+<aside class="side" id="side">
+  <div class="brand"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="19" rx="13" ry="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 19c2 2.4 5.2 3.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M14 8.5l4-2.5 4 2.8-1.2 4.2h-5.6z" fill="var(--gold)"/></svg><span class="brand-name">Leadpan</span></div>
+  <nav class="nav" aria-label="Menu principal">
+    <a href="#/painel" data-nav="painel">Painel</a>
+    <a href="#/leads" data-nav="leads">Leads</a>
+    <a href="#/funil" data-nav="funil">Funil</a>
+    <a href="#/buscar" data-nav="buscar">Buscar</a>
+    <a href="#/achados" data-nav="achados"><span class="nav-label">Achados</span><span id="findingsBadge" class="badge" hidden></span></a>
+    <a href="#/config" data-nav="config">Configurações</a>
+  </nav>
+</aside>
+<header class="bar">
+  <button type="button" id="menuBtn" class="menu-btn" aria-label="Abrir menu" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="search-box">
+    <input id="search" class="search" type="search" placeholder="Buscar lead…" aria-label="Buscar leads por empresa, categoria, bairro, telefone ou observações">
+    <button type="button" id="clearSearch" title="Limpar busca" aria-label="Limpar busca" hidden>×</button>
+  </div>
+  <button id="newBtn" class="primary">+ Novo lead</button>
+</header>
+<main id="main" class="sheet">
+<h1 id="viewTitle" tabindex="-1"></h1>
+<div id="storageWarning" class="storage-warning" role="alert" hidden></div>
+
+<section data-view="painel">
+<div class="stats">
+  <div class="stat"><div class="label">Total de leads</div><div class="num" id="totalStat">0</div><div class="hint">Empresas na sua base</div></div>
+  <div class="stat"><div class="label">Sem site</div><div class="num" id="noSiteStat">0</div><div class="hint">Oportunidades prioritárias</div></div>
+  <div class="stat"><div class="label">Negociações quentes</div><div class="num" id="hotStat">0</div><div class="hint">Leads para abordar primeiro</div></div>
+  <div class="stat"><div class="label">Retornos vencidos</div><div class="num" id="followStat">0</div><div class="hint">Retornos que pedem atenção</div></div>
+</div>
+<div class="overview">
+  <div class="stack">
+  <div class="card" id="findingsCard"><h2>Achados aguardando</h2><p id="findingsCardText" class="findings-card-text"></p></div>
+  <div class="card"><h2>Peneira de vendas</h2><p class="mini-stat">Quantos leads chegaram a cada etapa e quantos passam para a seguinte.</p><div id="sieve"></div></div>
+  <div class="card"><h2>Meta e valores</h2><div class="dash-list" id="salesSummary"></div></div>
+  <div class="card" id="clientsGoalCard" hidden><h2>Meta de clientes</h2><div class="dash-list" id="clientsGoalBody"></div></div>
+  </div>
+  <div class="card"><h2>Hoje</h2><div class="mini-stat" id="todaySummary"></div><div class="dash-list" id="todayList"></div></div>
+</div>
+</section>
+
+<section data-view="leads funil" class="panel">
+<div class="tabs" role="tablist" aria-label="Filtros rápidos" data-view="leads">
+  <button type="button" class="tab" role="tab" data-tab="todos">Todos</button>
+  <button type="button" class="tab" role="tab" data-tab="retornos">Retornos</button>
+  <button type="button" class="tab site-only" role="tab" data-tab="semsite">Sem site</button>
+  <button type="button" class="tab" role="tab" data-tab="quentes">Quentes</button>
+</div>
+<div class="toolbar">
+    <select id="ratingSort" aria-label="Ordenar leads">
+      <option value="google">Google: maior nota primeiro</option><option value="priority">Prioridade comercial</option><option value="follow">Retornos primeiro</option><option value="name">Nome A–Z</option>
+    </select>
+    <select id="siteFilter" class="site-only" aria-label="Filtrar por status do site">
+      <option value="">Todos os status de site</option><option value="SEM_SITE">Não tem site</option><option value="SITE_RUIM">Tem site ruim</option><option value="TEM_SITE">Tem site</option>
+    </select>
+    <select id="tempFilter" aria-label="Filtrar por temperatura">
+      <option value="">Todas as temperaturas</option><option value="QUENTE">Quente</option><option value="MORNO">Morno</option><option value="FRIO">Frio</option>
+    </select>
+    <select id="stageFilter" aria-label="Filtrar por etapa do funil">
+      <option value="">Todas as etapas</option><option>Novo</option><option>Contato inicial</option><option>Conversa iniciada</option><option>Fazendo protótipo</option><option>Proposta enviada</option><option>Negociação</option><option>Fechado</option><option>Perdido</option>
+    </select>
+    <select id="followFilter" aria-label="Filtrar por retorno">
+      <option value="">Todos os retornos</option><option value="overdue">Follow-up vencido</option><option value="scheduled">Com retorno agendado</option>
+    </select>
+    <select id="tagFilter" aria-label="Filtrar por tag"><option value="">Todas as tags</option></select>
+</div>
+<p class="mini-stat" data-view="funil">Arraste cartões para mudar de etapa · deslize horizontalmente para ver todas as colunas.</p>
+  <div id="kanbanBoard" class="kanban" hidden></div>
+  <div id="kanbanLive" class="sr-only" role="status" aria-live="polite"></div>
+  <div id="bulkBar" class="bulkbar">
+    <label class="select-page"><input type="checkbox" id="selectAll" class="select-all"> Selecionar todos desta página</label>
+    <span id="selectedCount" class="selected-count">0 selecionados</span>
+    <button id="selectAllResults" class="subtle">Selecionar todos os resultados</button>
+    <button id="bulkNextAction" class="subtle">Definir próxima ação</button>
+    <button id="deleteSelected" class="danger" disabled>Excluir selecionados</button>
+    <span class="selected-count">A seleção em massa considera os leads marcados, inclusive em outras páginas.</span>
+  </div>
+  <div id="tableWrap" class="desktop-table table-wrap">
+    <table>
+      <caption class="sr-only">Lista de leads</caption>
+      <thead><tr>
+        <th scope="col" class="select-cell"><input type="checkbox" id="selectAllTable" class="select-all" aria-label="Selecionar todos os leads desta página"></th>
+        <th scope="col">Empresa</th><th scope="col">Google</th><th scope="col" class="site-only">Status do site</th><th scope="col">Temperatura</th><th scope="col">Etapa</th><th scope="col">Retorno</th><th scope="col" class="r">Prioridade</th><th scope="col" class="r">Valor</th><th scope="col">Ações</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <div id="mobileCards" class="mobile-cards"></div>
+  <div id="empty" class="empty" hidden>Nenhum lead encontrado com esses filtros.</div>
+  <div class="pagination" data-view="leads">
+    <span id="countLabel" class="page-info">0 leads</span>
+    <div class="page-controls"><button id="prevPage">← Anterior</button><span id="pageInfo" class="page-info">Página 1 de 1</span><button id="nextPage">Próxima →</button></div>
+    <label class="page-info">Por página: <select id="pageSize"><option value="50" selected>50</option><option value="25">25</option><option value="100">100</option></select></label>
+  </div>
+  <div class="foot"><span id="countLabelBottom">0 leads</span><span>Dados salvos neste computador. CSV pode ser reimportado com histórico; para restaurar, prefira o backup JSON completo.</span></div>
+</section>
+
+<section data-view="buscar" id="viewBuscar">
+<p class="notice-box" role="note">Raspar o Google Maps vai contra os termos do Google e pode bloquear seu IP por um tempo: busque pouco e uma de cada vez. Telefones e e-mails são dados pessoais (LGPD): use só para contato comercial legítimo.</p>
+<div class="search-layout">
+  <form id="searchForm" class="card" novalidate>
+    <h2>Nova busca</h2>
+    <div class="form-grid">
+      <div class="field full" id="searchTypeField"><label for="searchType">Tipo de cliente</label><select id="searchType"></select></div>
+      <div class="field full"><label for="searchText">O que procurar</label><input id="searchText" maxlength="80" placeholder="agências de turismo" autocomplete="off"></div>
+      <div class="field full"><label for="searchCity">Cidade</label><input id="searchCity" maxlength="80" placeholder="Cidade, UF" autocomplete="off"></div>
+      <div class="field"><label for="searchMinRating">Nota mínima no Google</label><input id="searchMinRating" inputmode="decimal" placeholder="Exemplo: 4,0"></div>
+      <div class="field"><label for="searchMinReviews">Mínimo de avaliações</label><input id="searchMinReviews" inputmode="numeric" placeholder="Exemplo: 10"></div>
+      <div class="field"><label for="searchLimit">Quantidade máxima</label><input id="searchLimit" inputmode="numeric" placeholder="100"></div>
+      <div class="field checks full">
+        <label class="check"><input type="checkbox" id="searchNoSite"> Só empresas sem site</label>
+        <label class="check"><input type="checkbox" id="searchHasPhone"> Só com telefone</label>
+      </div>
+    </div>
+    <p id="searchError" class="dialog-error" role="alert"></p>
+    <button id="searchBtn" class="primary" type="submit">Buscar</button>
+  </form>
+  <div class="card" id="searchCurrent" aria-live="polite"></div>
+</div>
+<div class="card"><h2>Buscas anteriores</h2><div id="searchHistory" class="dash-list"></div></div>
+</section>
+
+<section data-view="achados" id="viewAchados">
+<div class="tabs" role="tablist" aria-label="Estados dos achados">
+  <button type="button" class="tab" role="tab" data-ftab="novo" aria-selected="true">Novos <span data-fcount="novo"></span></button>
+  <button type="button" class="tab" role="tab" data-ftab="aprovado" aria-selected="false">Aprovados <span data-fcount="aprovado"></span></button>
+  <button type="button" class="tab" role="tab" data-ftab="descartado" aria-selected="false">Descartados <span data-fcount="descartado"></span></button>
+</div>
+<p id="findingsFilter" class="notice" hidden></p>
+<div id="findingsBar" class="bulkbar">
+  <label class="select-page"><input type="checkbox" id="findingsSelectAll"> Selecionar todos desta página</label>
+  <span id="findingsSelected" class="selected-count"></span>
+  <button id="findingsApprove" class="primary">Aprovar</button>
+  <button id="findingsDiscard">Descartar</button>
+  <button id="findingsRestore">Restaurar</button>
+</div>
+<div id="findingsTableWrap" class="desktop-table table-wrap">
+  <table>
+    <caption class="sr-only">Achados</caption>
+    <thead><tr><th scope="col" class="select-cell"></th><th scope="col">Empresa</th><th scope="col">Telefone</th><th scope="col">Site</th><th scope="col">Nota</th><th scope="col">Endereço</th><th scope="col">Ações</th></tr></thead>
+    <tbody id="findingsBody"></tbody>
+  </table>
+</div>
+<div id="findingsCards" class="mobile-cards"></div>
+<div id="findingsEmpty" class="empty" hidden></div>
+<div class="pagination">
+  <span id="findingsCount" class="page-info"></span>
+  <div class="page-controls"><button id="findingsPrev">← Anterior</button><span id="findingsPage" class="page-info"></span><button id="findingsNext">Próxima →</button></div>
+</div>
+</section>
+
+<section data-view="config">
+<div class="settings">
+  <div class="card">
+    <h2>Idioma</h2>
+    <p class="notice">Língua da interface, das mensagens e da moeda.</p>
+    <label class="field"><span>Idioma</span><select id="langSelect" aria-label="Idioma / Language"><option value="pt-BR">Português (Brasil)</option><option value="en-US">English (US)</option></select></label>
+  </div>
+  <div class="card">
+    <h2>WhatsApp</h2>
+    <p class="notice">Código do país usado quando o telefone do lead não traz o país (55 = Brasil, 1 = EUA).</p>
+    <label class="field"><span>Código do país do WhatsApp</span><input id="countryCode" type="text" inputmode="numeric" maxlength="4" size="4" aria-label="Código do país do WhatsApp"></label>
+  </div>
+  <div class="card wide" id="profileCard" hidden>
+    <h2>Perfil de prospecção</h2>
+    <p class="notice">O perfil define quem buscar, quanto cada sinal vale, as mensagens e os campos que aparecem. Mudar o perfil nunca apaga leads.</p>
+    <form id="profileForm" class="form-grid" novalidate>
+      <div class="field"><label for="pfName">Seu nome</label><input id="pfName" maxlength="120"></div>
+      <div class="field"><label for="pfBusiness">Nome do seu negócio (opcional)</label><input id="pfBusiness" maxlength="120"></div>
+      <div class="field"><label for="pfCity">Cidade</label><input id="pfCity" maxlength="120" placeholder="Cidade, UF"></div>
+      <div class="field"><label for="pfGoal">Meta de clientes por mês</label><input id="pfGoal" type="number" min="0" max="100000" step="1" inputmode="numeric"></div>
+      <div class="field"><label for="pfSells">Modelo de venda</label><select id="pfSells"><option value="once">Venda única</option><option value="recurring">Mensal (recorrente)</option></select></div>
+      <div class="field"><label for="pfMessageLang">Idioma das mensagens</label><select id="pfMessageLang"><option value="pt-BR">Português (Brasil)</option><option value="en-US">English (US)</option></select></div>
+      <h3 class="form-section full">Tipos de cliente</h3>
+      <div id="pfTypes" class="pf-types full" role="group" aria-label="Tipos de cliente"></div>
+      <h3 class="form-section full">Pontos por sinal (0 a 40)</h3>
+      <div class="field"><label for="pfSignal-noWebsite">Não tem site</label><input id="pfSignal-noWebsite" type="number" min="0" max="40" step="1" inputmode="numeric"></div>
+      <div class="field"><label for="pfSignal-poorSite">Site ruim</label><input id="pfSignal-poorSite" type="number" min="0" max="40" step="1" inputmode="numeric"></div>
+      <div class="field"><label for="pfSignal-lowRating">Nota abaixo de 4</label><input id="pfSignal-lowRating" type="number" min="0" max="40" step="1" inputmode="numeric"></div>
+      <div class="field"><label for="pfSignal-manyReviews">100 avaliações ou mais</label><input id="pfSignal-manyReviews" type="number" min="0" max="40" step="1" inputmode="numeric"></div>
+      <div class="field"><label for="pfSignal-hasEmail">Tem e-mail</label><input id="pfSignal-hasEmail" type="number" min="0" max="40" step="1" inputmode="numeric"></div>
+      <div class="field"><label for="pfNugget">Pontuação da pepita (1 a 100)</label><input id="pfNugget" type="number" min="1" max="100" step="1" inputmode="numeric"></div>
+      <h3 class="form-section full">Dias até o próximo retorno (0 a 60)</h3>
+      <div class="field"><label for="pfCadence-first">Abertura</label><input id="pfCadence-first" type="number" min="0" max="60" step="1" inputmode="numeric"></div>
+      <div class="field"><label for="pfCadence-offer">Proposta</label><input id="pfCadence-offer" type="number" min="0" max="60" step="1" inputmode="numeric"></div>
+      <div class="field"><label for="pfCadence-follow_up">Follow-up</label><input id="pfCadence-follow_up" type="number" min="0" max="60" step="1" inputmode="numeric"></div>
+      <div class="field"><label for="pfCadence-last">Última tentativa</label><input id="pfCadence-last" type="number" min="0" max="60" step="1" inputmode="numeric"></div>
+      <div class="field"><label for="pfCadence-proposal">Pós-proposta</label><input id="pfCadence-proposal" type="number" min="0" max="60" step="1" inputmode="numeric"></div>
+      <h3 class="form-section full">Campos que aparecem</h3>
+      <div class="field"><label class="check"><input type="checkbox" id="pfField-siteStatus"><span>Status do site</span></label></div>
+      <div class="field"><label class="check"><input type="checkbox" id="pfField-siteCost"><span>Custo estimado de entrega</span></label></div>
+      <div class="field"><label class="check"><input type="checkbox" id="pfField-packageName"><span>Pacote ofertado</span></label></div>
+      <div class="field"><label class="check"><input type="checkbox" id="pfField-monthlyRevenue"><span>Manutenção mensal</span></label></div>
+      <div class="field"><label class="check"><input type="checkbox" id="pfField-noSiteCard"><span>Cartão "Sem site" no painel</span></label></div>
+      <h3 class="form-section full">Mensagens e proposta</h3>
+      <p class="notice full">Marcadores que você pode usar nos textos: {n} empresa do lead · {me} seu nome · {business} seu negócio · {city} sua cidade · {pain} dor do tipo de cliente · {praise} elogio (só com nota 4 ou mais) · {value} valor · {monthly} mensalidade · {deadline} prazo.</p>
+      <div class="field"><label for="pfTextLang">Idioma dos textos</label><select id="pfTextLang"><option value="pt-BR">Português (Brasil)</option><option value="en-US">English (US)</option></select></div>
+      <div id="pfMessages" class="pf-messages full"></div>
+      <p id="pfError" class="dialog-error full" role="alert"></p>
+      <div class="config-actions full"><button type="submit" class="primary" id="pfSave">Salvar perfil</button><button type="button" id="pfRestore">Restaurar perfil pronto</button><button type="button" id="pfRedo">Refazer as perguntas</button></div>
+    </form>
+  </div>
+  <div class="card wide">
+    <h2>Buscar no Google Maps</h2>
+    <p class="notice">O Leadpan usa o kit google-maps-scraper (instalado à parte) para buscar empresas. Informe a pasta onde ele está; se ficar em branco, o Leadpan procura em ~/google-maps-scraper-kit.</p>
+    <label class="field"><span>Pasta do kit</span><input id="kitPath" type="text" aria-label="Pasta do kit google-maps-scraper" placeholder="~/google-maps-scraper-kit"></label>
+    <p id="kitStatus" class="notice" role="status"></p>
+  </div>
+  <div class="card wide">
+    <h2>Dados e backup</h2>
+    <dl class="info" id="dbInfo"></dl>
+    <div class="config-actions">
+      <button id="importBtn" class="primary">+ Importar CSV</button>
+      <input class="file-input" id="csvFile" type="file" accept=".csv,text/csv" aria-label="Arquivo CSV para importar">
+      <button id="exportBtn">Exportar CSV</button>
+      <button id="backupBtn">Backup completo</button>
+      <button id="restoreBtn">Restaurar backup</button>
+      <input class="file-input" id="backupFile" type="file" accept=".json,application/json" aria-label="Arquivo de backup JSON para restaurar">
+    </div>
+    <p class="notice">O Leadpan roda neste computador. Os dados ficam no arquivo leadpan.db, na pasta de dados, com cópias automáticas em backups. Mesmo assim, exporte um backup completo de vez em quando.</p>
+  </div>
+</div>
+</section>
+
+<div id="backupAlert" class="backup-alert" hidden>Faz mais de 7 dias que não há backup JSON completo salvo. <button id="remindBackup" class="subtle">Fazer backup agora</button></div>
+</main>
+</div>
+
+<!-- Detalhes / novo lead -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+<div class="modal">
+  <div class="modal-head"><h2 id="modalTitle">Detalhes do lead</h2><button id="closeModal" aria-label="Fechar"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+  <form id="leadForm">
+  <div class="modal-body">
+    <p class="notice">Edite os dados comerciais, agende o próximo contato e registre observações. Tudo fica salvo neste computador.</p>
+    <div class="form-grid">
+<h3 class="form-section full">Empresa</h3>
+<div class="field full"><label for="name">Nome da empresa *</label><input id="name" name="name" required></div>
+<div class="field"><label for="niche">Categoria</label><input id="niche" name="niche"></div>
+<div class="field"><label for="bairro">Bairro / região</label><input id="bairro" name="bairro"></div>
+<div class="field"><label for="phone">Telefone / WhatsApp</label><input id="phone" name="phone" placeholder="(11) 99999-9999"></div>
+<div class="field"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="off" spellcheck="false"></div>
+<div class="field full"><label for="website">Site atual</label><input id="website" name="website" placeholder="https://..."></div>
+<div class="field full"><label for="mapsUrl">Link do Google Maps</label><input id="mapsUrl" name="mapsUrl" placeholder="https://maps.google.com/..."></div>
+<div class="field full"><label for="extra">Outro contato / referência</label><input id="extra" name="extra"></div>
+<div class="field"><label for="googleRating">Nota no Google (1 a 5)</label><input id="googleRating" type="number" min="1" max="5" step="0.1" placeholder="Ex.: 4,8"></div>
+<div class="field"><label for="googleReviews">Número de avaliações</label><input id="googleReviews" type="number" min="0" step="1" placeholder="Ex.: 125"></div>
+<div class="field full"><label for="tags">Tags (separadas por vírgula)</label><input id="tags" placeholder="alto ticket, Instagram forte…"></div>
+<h3 class="form-section full">Negociação</h3>
+<div class="field"><label for="siteStatus">Status do site</label><select id="siteStatus" name="siteStatus"><option value="SEM_SITE">Não tem site</option><option value="SITE_RUIM">Tem site ruim</option><option value="TEM_SITE">Tem site</option></select></div>
+<div class="field"><label for="temperature">Temperatura da negociação</label><select id="temperature" name="temperature"><option value="FRIO">Frio</option><option value="MORNO">Morno</option><option value="QUENTE">Quente</option></select></div>
+<div class="field"><label for="status">Etapa do funil</label><select id="status" name="status"><option>Novo</option><option>Contato inicial</option><option>Conversa iniciada</option><option>Fazendo protótipo</option><option>Proposta enviada</option><option>Negociação</option><option>Fechado</option><option>Perdido</option></select></div>
+<div class="field"><label for="nextAction">Próxima ação</label><select id="nextAction"><option value="">Definir próxima ação</option><option>Ligar</option><option>Enviar WhatsApp</option><option>Enviar e-mail</option><option>Agendar reunião</option><option>Enviar proposta</option><option>Visita presencial</option><option>Fazer follow-up</option></select></div>
+<div class="field"><label for="followUpDate">Próximo follow-up</label><input id="followUpDate" name="followUpDate" type="date"></div>
+<div class="field"><label for="value">Valor estimado (R$)</label><input id="value" name="value" type="number" min="0" step="0.01"></div>
+<div class="field"><label for="siteCost">Custo estimado de entrega (R$)</label><input id="siteCost" name="siteCost" type="number" min="0" step="0.01" placeholder="Ex.: domínio, implantação"></div>
+<div class="field"><label for="monthlyRevenue">Manutenção mensal (R$)</label><input id="monthlyRevenue" name="monthlyRevenue" type="number" min="0" step="0.01" placeholder="Receita recorrente prevista"></div>
+<div class="field"><label for="lossReason">Motivo de perda</label><select id="lossReason"><option value="">—</option><option>Preço</option><option>Sem orçamento</option><option>Sem interesse</option><option>Já possui fornecedor</option><option>Sem resposta</option><option>Prazo</option><option>Outro</option></select></div>
+<div class="field full"><label for="messageTemplate">Mensagem de abordagem</label>
+        <div class="template-controls">
+          <select id="messageTemplate"><option value="first">1. Abertura</option><option value="offer">2. Proposta (quando responder)</option><option value="follow_up">3. Follow-up (sem resposta)</option><option value="last">4. Última tentativa</option><option value="proposal">Pós-proposta</option></select>
+          <button type="button" id="copyTemplateBtn" class="subtle">Copiar mensagem</button>
+          <button type="button" id="sendTemplateBtn" class="subtle">Abrir no WhatsApp e agendar retorno</button>
+        </div>
+      </div>
+<h3 class="form-section full">Proposta</h3>
+<div class="field"><label for="saleModel">Modelo de venda</label><select id="saleModel" name="saleModel"><option value="once">Venda única</option><option value="recurring">Mensal (recorrente)</option></select></div>
+<div class="field"><label for="proposalValue">Valor da proposta (R$)</label><input id="proposalValue" type="number" min="0" step="0.01"></div>
+<div class="field"><label for="proposalDate">Data da proposta</label><input id="proposalDate" type="date"></div>
+<div class="field"><label for="packageName">Pacote ofertado</label><input id="packageName" list="packageList" placeholder="Assinatura ou site próprio"><datalist id="packageList"><option value="Assinatura (sem taxa de criação)"><option value="Site próprio + manutenção"></datalist></div>
+<div class="field full"><label for="proposalPreview">Texto da proposta</label>
+        <div class="template-controls">
+          <input id="proposalDays" type="number" min="1" placeholder="Prazo em dias úteis" aria-label="Prazo de entrega em dias úteis" style="width:170px"><button type="button" id="genProposalBtn" class="subtle">Gerar proposta</button>
+          <button type="button" id="copyProposalBtn" class="subtle">Copiar proposta</button>
+          <button type="button" id="sendProposalBtn" class="subtle">Enviar proposta no WhatsApp e agendar retorno</button>
+        </div>
+        <textarea id="proposalPreview" class="proposal-preview" hidden aria-label="Texto da proposta (pode editar antes de enviar)"></textarea>
+      </div>
+<div class="field full"><label for="historyText">Histórico de contatos</label>
+        <div class="history-box">
+          <div id="historyList"></div>
+          <div class="history-controls">
+            <select id="historyType" aria-label="Tipo de contato"><option>Visita presencial</option><option>Ligação</option><option>WhatsApp enviado</option><option>Resposta recebida</option><option>Reunião</option><option>Proposta enviada</option><option>Outro</option></select>
+            <input id="historyText" placeholder="Resumo do contato, objeção ou próximo passo">
+            <button type="button" id="addHistoryBtn" class="subtle">Registrar</button>
+          </div>
+        </div>
+      </div>
+<div class="field full"><label for="notes">Observações gerais</label><textarea id="notes" name="notes" placeholder="Anote tentativas de contato, necessidades, objeções e próximos passos..."></textarea></div>
+    </div>
+  </div>
+  <div class="modal-foot">
+    <button type="button" class="danger" id="deleteBtn">Excluir lead</button>
+    <div style="display:flex;gap:8px"><button type="button" id="cancelBtn">Cancelar</button><button class="primary" type="submit">Salvar lead</button></div>
+  </div>
+  </form>
+</div>
+</div>
+
+<!-- Revisão da importação CSV -->
+<div id="importReview" class="overlay" role="dialog" aria-modal="true" aria-labelledby="importReviewTitle">
+<div class="modal narrow">
+  <div class="modal-head"><h2 id="importReviewTitle">Revisar importação CSV</h2><button id="closeImportReview" aria-label="Fechar revisão da importação"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+  <div class="modal-body">
+    <p id="importStats" class="notice"></p>
+    <p class="notice">Confira o mapeamento das colunas. A coluna de nome da empresa é obrigatória.</p>
+    <div id="columnMapping" class="mapping-grid"></div>
+    <div class="field"><label for="duplicatePolicy">Tratamento dos possíveis duplicados</label><select id="duplicatePolicy"><option value="skip">Ignorar duplicados</option><option value="update">Atualizar lead existente</option><option value="keep">Importar mesmo assim</option></select></div>
+    <div id="importSample" class="history-box" style="margin-top:10px"></div>
+  </div>
+  <div class="modal-foot"><button id="cancelImport">Cancelar</button><button id="confirmImport" class="primary">Importar registros</button></div>
+</div>
+</div>
+
+<!-- Assistente da primeira abertura: monta o perfil de prospecção -->
+<div id="onboarding" class="overlay" role="dialog" aria-modal="true" aria-labelledby="obTitle">
+<div class="modal narrow">
+  <div class="modal-head"><h2 id="obTitle">Boas-vindas ao Leadpan</h2><span id="obCount" class="sub"></span></div>
+  <div class="modal-body">
+    <section data-onboarding-step="1">
+      <p class="notice">O Leadpan monta o seu perfil de prospecção com poucas perguntas. Você pode mudar tudo depois, em Configurações.</p>
+      <div class="field"><label for="obName">Seu nome</label><input id="obName" maxlength="120" autocomplete="name"></div>
+      <div class="field"><label for="obBusiness">Nome do seu negócio (opcional)</label><input id="obBusiness" maxlength="120" autocomplete="organization"></div>
+    </section>
+    <section data-onboarding-step="2" hidden>
+      <p class="notice">Qual é o seu ramo? O Leadpan já deixa marcados os tipos de cliente, os pontos e as mensagens desse ramo.</p>
+      <div id="obPreset" class="ob-presets" role="radiogroup" aria-label="Ramo"></div>
+    </section>
+    <section data-onboarding-step="3" hidden>
+      <p class="notice">Como você vende? Isso muda os campos da proposta e do painel. Você pode trocar em cada lead.</p>
+      <div class="field"><label for="obSells">Modelo de venda</label><select id="obSells"><option value="once">Venda única</option><option value="recurring">Mensal (recorrente)</option></select></div>
+    </section>
+    <section data-onboarding-step="4" hidden>
+      <p class="notice">Quantos clientes você quer fechar por mês? É opcional: o painel mostra quanto falta.</p>
+      <div class="field"><label for="obGoal">Meta de clientes por mês</label><input id="obGoal" inputmode="numeric" placeholder="Exemplo: 5"></div>
+    </section>
+    <section data-onboarding-step="5" hidden>
+      <p class="notice">Onde você atua? A primeira busca já vem com essa cidade. É opcional.</p>
+      <div class="field"><label for="obCity">Cidade</label><input id="obCity" maxlength="120" placeholder="Cidade, UF" autocomplete="off"></div>
+    </section>
+    <p id="obError" class="dialog-error" role="alert"></p>
+  </div>
+  <div class="modal-foot">
+    <button type="button" id="obCancel" hidden>Cancelar</button>
+    <div class="ob-actions"><button type="button" id="obBack">Voltar</button><button type="button" id="obSkip" class="subtle">Pular</button><button type="button" id="obNext" class="primary">Continuar</button></div>
+  </div>
+</div>
+</div>
+
+<!-- Janela de confirmação e perguntas do próprio CRM (no lugar de confirm/prompt do navegador) -->
+<div id="dialogOverlay" class="overlay" role="alertdialog" aria-modal="true" aria-labelledby="dialogTitle" aria-describedby="dialogMsg">
+<div class="dialog-box">
+  <h2 id="dialogTitle"></h2>
+  <p id="dialogMsg"></p>
+  <div id="dialogFields" class="dialog-fields"></div>
+  <p id="dialogError" class="dialog-error" role="alert"></p>
+  <div id="dialogActions" class="dialog-actions"></div>
+</div>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script src="i18n.js"></script>
+<script src="phone.js"></script>
+<script src="js/router.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/tabs.js"></script>
+<script src="js/search.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/motion.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

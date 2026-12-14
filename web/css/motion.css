@@ -1,0 +1,18 @@
+/* Movimento: arquetipo Corporate. So transform e opacity; tempos e curvas vem dos tokens. */
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes drawer-in { from { opacity: 0; transform: translateX(32px); } to { opacity: 1; transform: none; } }
+@keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes settle { from { transform: scale(1.03); } to { transform: none; } }
+@keyframes glint { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.5); } }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+.view-enter { animation: rise var(--dur) var(--ease-out) both; }
+.reveal { animation: rise var(--dur) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 40ms); }
+.sieve.animate .sieve-bar { animation: grow-x var(--dur-slow) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 40ms); }
+.overlay.show { animation: scrim-in var(--dur) var(--ease-out); }
+#overlay.show .modal { animation: drawer-in var(--dur-slow) var(--ease-out); }
+#importReview.show .modal, #dialogOverlay.show .dialog-box { animation: rise var(--dur) var(--ease-out); }
+.toast.show { animation: toast-in var(--dur) var(--ease-out); }
+.kanban-card.settle { animation: settle var(--dur) var(--ease-out); }
+.nugget.glint { animation: glint 600ms var(--ease-out) 1; transform-origin: center; }

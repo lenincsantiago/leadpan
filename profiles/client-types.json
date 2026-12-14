@@ -1,0 +1,398 @@
+[
+  {
+    "id": "dentists",
+    "name": {
+      "pt-BR": "Dentistas",
+      "en-US": "Dentists"
+    },
+    "search": {
+      "pt-BR": "dentistas",
+      "en-US": "dentists"
+    },
+    "match": {
+      "pt-BR": [
+        "odont",
+        "dentist"
+      ],
+      "en-US": [
+        "dental",
+        "dentist"
+      ]
+    },
+    "pain": {
+      "pt-BR": "O paciente costuma comparar profissionais pelo celular antes de marcar a consulta.",
+      "en-US": "Patients usually compare providers on their phone before booking."
+    },
+    "formal": false
+  },
+  {
+    "id": "clinics",
+    "name": {
+      "pt-BR": "Clínicas e consultórios",
+      "en-US": "Clinics and practices"
+    },
+    "search": {
+      "pt-BR": "clínicas",
+      "en-US": "clinics"
+    },
+    "match": {
+      "pt-BR": [
+        "clinica",
+        "medic",
+        "pediatr",
+        "fisioterap",
+        "oftalmo",
+        "optometr",
+        "psicolog"
+      ],
+      "en-US": [
+        "clinic",
+        "medical",
+        "doctor",
+        "pediatric",
+        "physio",
+        "optometr",
+        "psycholog"
+      ]
+    },
+    "pain": {
+      "pt-BR": "O paciente costuma comparar profissionais pelo celular antes de marcar a consulta.",
+      "en-US": "Patients usually compare providers on their phone before booking."
+    },
+    "formal": false
+  },
+  {
+    "id": "lawyers",
+    "name": {
+      "pt-BR": "Advogados",
+      "en-US": "Lawyers"
+    },
+    "search": {
+      "pt-BR": "advogados",
+      "en-US": "law firms"
+    },
+    "match": {
+      "pt-BR": [
+        "advog",
+        "advoc",
+        "juridic",
+        "cartorio"
+      ],
+      "en-US": [
+        "lawyer",
+        "attorney",
+        "law firm",
+        "legal"
+      ]
+    },
+    "pain": {
+      "pt-BR": "O cliente precisa confiar no escritório antes de ligar, e o site ajuda nisso.",
+      "en-US": "Clients need to trust the firm before they call, and a website helps with that."
+    },
+    "formal": true
+  },
+  {
+    "id": "restaurants",
+    "name": {
+      "pt-BR": "Restaurantes e lanchonetes",
+      "en-US": "Restaurants and cafés"
+    },
+    "search": {
+      "pt-BR": "restaurantes",
+      "en-US": "restaurants"
+    },
+    "match": {
+      "pt-BR": [
+        "restaurante",
+        "hamburguer",
+        "sorveteria",
+        "confeitaria",
+        "lanchonete",
+        "pizzaria",
+        "padaria",
+        "cafe",
+        "churrasc",
+        "creperia",
+        "pastelaria",
+        "delivery",
+        "sushi"
+      ],
+      "en-US": [
+        "restaurant",
+        "burger",
+        "ice cream",
+        "bakery",
+        "cafe",
+        "coffee",
+        "pizza",
+        "sushi",
+        "diner"
+      ]
+    },
+    "pain": {
+      "pt-BR": "Cardápio só em PDF ou no Instagram costuma perder pedido.",
+      "en-US": "A menu that lives only in a PDF or on Instagram tends to lose orders."
+    },
+    "formal": false
+  },
+  {
+    "id": "beauty",
+    "name": {
+      "pt-BR": "Estética e beleza",
+      "en-US": "Beauty and aesthetics"
+    },
+    "search": {
+      "pt-BR": "estética e beleza",
+      "en-US": "beauty salons"
+    },
+    "match": {
+      "pt-BR": [
+        "estetic",
+        "beleza",
+        "barbearia"
+      ],
+      "en-US": [
+        "beauty",
+        "salon",
+        "barber",
+        "aesthetic"
+      ]
+    },
+    "pain": {
+      "pt-BR": "O Instagram sozinho não explica bem os procedimentos e os resultados.",
+      "en-US": "Instagram alone does not explain the services and the results well."
+    },
+    "formal": false
+  },
+  {
+    "id": "garages",
+    "name": {
+      "pt-BR": "Oficinas",
+      "en-US": "Auto repair shops"
+    },
+    "search": {
+      "pt-BR": "oficinas mecânicas",
+      "en-US": "auto repair shops"
+    },
+    "match": {
+      "pt-BR": [
+        "oficina",
+        "mecanic",
+        "automotiv"
+      ],
+      "en-US": [
+        "auto repair",
+        "mechanic",
+        "garage",
+        "automotive"
+      ]
+    },
+    "pain": {
+      "pt-BR": "Quem está com o carro parado escolhe a oficina que passa mais segurança.",
+      "en-US": "Someone with a car off the road picks the shop that feels most trustworthy."
+    },
+    "formal": false
+  },
+  {
+    "id": "pets",
+    "name": {
+      "pt-BR": "Pet shops e veterinários",
+      "en-US": "Pet stores and vets"
+    },
+    "search": {
+      "pt-BR": "pet shops",
+      "en-US": "pet stores"
+    },
+    "match": {
+      "pt-BR": [
+        "pet shop",
+        "petshop",
+        "veterinar"
+      ],
+      "en-US": [
+        "pet store",
+        "pet shop",
+        "veterinar"
+      ]
+    },
+    "pain": {
+      "pt-BR": "Quem cuida de um bicho procura confiança, horário e como chegar.",
+      "en-US": "Pet owners look for trust, opening hours and how to get there."
+    },
+    "formal": false
+  },
+  {
+    "id": "shops",
+    "name": {
+      "pt-BR": "Lojas",
+      "en-US": "Shops"
+    },
+    "search": {
+      "pt-BR": "lojas",
+      "en-US": "retail stores"
+    },
+    "match": {
+      "pt-BR": [
+        "loja",
+        "papelaria",
+        "joalheria",
+        "boutique"
+      ],
+      "en-US": [
+        "store",
+        "shop",
+        "stationery",
+        "jewel",
+        "boutique"
+      ]
+    },
+    "pain": {
+      "pt-BR": "Quem busca \"perto de mim\" quer ver os produtos e como chegar.",
+      "en-US": "People searching \"near me\" want to see the products and how to get there."
+    },
+    "formal": false
+  },
+  {
+    "id": "schools",
+    "name": {
+      "pt-BR": "Escolas e cursos",
+      "en-US": "Schools and courses"
+    },
+    "search": {
+      "pt-BR": "escolas e cursos",
+      "en-US": "schools and courses"
+    },
+    "match": {
+      "pt-BR": [
+        "escola",
+        "curso",
+        "colegio",
+        "idioma"
+      ],
+      "en-US": [
+        "school",
+        "course",
+        "tutoring",
+        "language"
+      ]
+    },
+    "pain": {
+      "pt-BR": "Os pais e alunos comparam escolas pela internet antes de pedir informações.",
+      "en-US": "Parents and students compare schools online before asking for information."
+    },
+    "formal": false
+  },
+  {
+    "id": "gyms",
+    "name": {
+      "pt-BR": "Academias",
+      "en-US": "Gyms"
+    },
+    "search": {
+      "pt-BR": "academias",
+      "en-US": "gyms"
+    },
+    "match": {
+      "pt-BR": [
+        "academia",
+        "crossfit",
+        "pilates",
+        "musculacao"
+      ],
+      "en-US": [
+        "gym",
+        "fitness",
+        "crossfit",
+        "pilates"
+      ]
+    },
+    "pain": {
+      "pt-BR": "Quem procura academia compara horários, planos e fotos pelo celular.",
+      "en-US": "People looking for a gym compare schedules, plans and photos on their phone."
+    },
+    "formal": false
+  },
+  {
+    "id": "hotels",
+    "name": {
+      "pt-BR": "Hotéis e pousadas",
+      "en-US": "Hotels and inns"
+    },
+    "search": {
+      "pt-BR": "pousadas",
+      "en-US": "hotels"
+    },
+    "match": {
+      "pt-BR": [
+        "hotel",
+        "pousada",
+        "hostel"
+      ],
+      "en-US": [
+        "hotel",
+        "hostel",
+        "bed and breakfast",
+        "guest house"
+      ]
+    },
+    "pain": {
+      "pt-BR": "O hóspede escolhe onde dormir olhando fotos e reservando direto pelo celular.",
+      "en-US": "Guests pick where to stay by looking at photos and booking straight from their phone."
+    },
+    "formal": false
+  },
+  {
+    "id": "travel",
+    "name": {
+      "pt-BR": "Agências de turismo",
+      "en-US": "Travel agencies"
+    },
+    "search": {
+      "pt-BR": "agências de turismo",
+      "en-US": "travel agencies"
+    },
+    "match": {
+      "pt-BR": [
+        "agencia de turismo",
+        "agencia de viagens",
+        "turismo",
+        "viagens"
+      ],
+      "en-US": [
+        "travel agency",
+        "tour"
+      ]
+    },
+    "pain": {
+      "pt-BR": "O viajante compara pacotes e roteiros online antes de falar com uma agência.",
+      "en-US": "Travelers compare packages and itineraries online before talking to an agency."
+    },
+    "formal": false
+  },
+  {
+    "id": "realestate",
+    "name": {
+      "pt-BR": "Imobiliárias",
+      "en-US": "Real estate agencies"
+    },
+    "search": {
+      "pt-BR": "imobiliárias",
+      "en-US": "real estate agencies"
+    },
+    "match": {
+      "pt-BR": [
+        "imobiliaria",
+        "corretor"
+      ],
+      "en-US": [
+        "real estate",
+        "realtor"
+      ]
+    },
+    "pain": {
+      "pt-BR": "Quem procura imóvel começa a busca pela internet e escolhe quem mostra os imóveis melhor.",
+      "en-US": "People looking for a home start online and pick whoever shows the listings best."
+    },
+    "formal": false
+  }
+]

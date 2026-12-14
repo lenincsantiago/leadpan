@@ -1,0 +1,7 @@
+﻿id,name,niche,bairro,siteStatus,temperature,followUpDate,nextAction,googleRating,googleReviews,tags,phone,email,website,value,proposalValue,proposalDate,packageName,lossReason,closedDate,siteCost,monthlyRevenue,status,mapsUrl,extra,notes,history
+9000000000001,Empresa Falsa Um,Padaria Teste,Bairro Falso,SEM_SITE,FRIO,,,4.5,11,teste; falso,(00) 00000-0001,,,500,,,,,,0,0,Novo,,,,[]
+9000000000002,Empresa Falsa Dois,Padaria Teste,Bairro Falso,SEM_SITE,FRIO,,,,12,,(00) 00000-0002,,,500,,,,,,0,0,Novo,,,,[]
+9000000000003,Empresa Falsa Três,Padaria Teste,Bairro Falso,SEM_SITE,FRIO,,,4.5,13,,(00) 00000-0003,,,500,,,,,,0,0,Novo,,,"Disse: ""ligar às 10""
+segunda linha, com vírgula","[{""type"":""Contato"",""text"":""Ligou \""ok\"""",""date"":""2026-01-02""}]"
+9000000000004,Empresa Falsa Quatro,Padaria Teste,Bairro Falso,SEM_SITE,FRIO,,,4.5,14,,,quatro@exemplo.invalid,,500,,,,,,0,0,Novo,,,,[]
+9000000000005,Empresa Falsa Cinco,Padaria Teste,Bairro Falso,SITE_RUIM,QUENTE,,,4.5,15,,(00) 00000-0005,,https://exemplo.invalid,500,,,,,,0,0,Novo,,,,[]

@@ -1,0 +1,137 @@
+{
+  "id": "blank",
+  "version": 1,
+  "baseId": "blank",
+  "baseVersion": 1,
+  "name": {
+    "pt-BR": "Em branco",
+    "en-US": "Blank"
+  },
+  "description": {
+    "pt-BR": "Você monta tudo: tipos de cliente, pontos e mensagens.",
+    "en-US": "You set everything up: client types, points and messages."
+  },
+  "sells": "once",
+  "me": "",
+  "business": "",
+  "city": "",
+  "goalPerMonth": 0,
+  "clientTypes": [],
+  "searchDefaults": {
+    "noWebsite": false,
+    "hasPhone": false,
+    "minRating": null,
+    "minReviews": null
+  },
+  "signals": {
+    "noWebsite": 0,
+    "poorSite": 0,
+    "lowRating": 0,
+    "manyReviews": 0,
+    "hasEmail": 0
+  },
+  "nuggetMin": 60,
+  "fields": {
+    "siteStatus": true,
+    "siteCost": true,
+    "packageName": true,
+    "monthlyRevenue": true,
+    "noSiteCard": true
+  },
+  "messageLang": "pt-BR",
+  "cadence": {
+    "first": 2,
+    "offer": 2,
+    "follow_up": 6,
+    "last": 0,
+    "proposal": 3
+  },
+  "defaultPain": {
+    "pt-BR": "Hoje o cliente pesquisa e compara antes de escolher.",
+    "en-US": "Today customers search and compare before choosing."
+  },
+  "praise": {
+    "pt-BR": {
+      "withReviews": "Vi que vocês têm nota {rating} no Google com {reviews} avaliações, parabéns pelo trabalho.",
+      "noReviews": "Vi que vocês têm nota {rating} no Google, parabéns pelo trabalho."
+    },
+    "en-US": {
+      "withReviews": "I saw you have a {rating} rating on Google with {reviews} reviews, congratulations on the great work.",
+      "noReviews": "I saw you have a {rating} rating on Google, congratulations on the great work."
+    }
+  },
+  "messages": {
+    "first": {
+      "pt-BR": [
+        {
+          "text": "Oi, tudo bem? Aqui é {me}. {praise} Posso falar com a {n} sobre o que eu ofereço?"
+        }
+      ],
+      "en-US": [
+        {
+          "text": "Hi, how are you? This is {me}. {praise} Can I talk to {n} about what I offer?"
+        }
+      ]
+    },
+    "offer": {
+      "pt-BR": [
+        {
+          "text": "Obrigado por responder! Posso te mandar os detalhes para a {n}?"
+        }
+      ],
+      "en-US": [
+        {
+          "text": "Thanks for replying! Can I send {n} the details?"
+        }
+      ]
+    },
+    "follow_up": {
+      "pt-BR": [
+        {
+          "text": "Oi! Só passando para saber se você viu minha mensagem, {n}."
+        }
+      ],
+      "en-US": [
+        {
+          "text": "Hi! Just checking whether you saw my message, {n}."
+        }
+      ]
+    },
+    "last": {
+      "pt-BR": [
+        {
+          "text": "Oi! Esta é minha última mensagem por aqui. Se precisar, é só me chamar."
+        }
+      ],
+      "en-US": [
+        {
+          "text": "Hi! This is my last message here. If you need anything, just let me know."
+        }
+      ]
+    },
+    "proposal": {
+      "pt-BR": [
+        {
+          "text": "Oi! Conseguiu analisar a proposta para a {n}?"
+        }
+      ],
+      "en-US": [
+        {
+          "text": "Hi! Did you get a chance to look at the proposal for {n}?"
+        }
+      ]
+    }
+  },
+  "proposal": {
+    "pt-BR": [
+      {
+        "text": "Proposta para {n}\n\nValor: {value}\nMensalidade: {monthly}\nPrazo: {deadline}\n\nPosso seguir com essa proposta?"
+      }
+    ],
+    "en-US": [
+      {
+        "text": "Proposal for {n}\n\nAmount: {value}\nMonthly fee: {monthly}\nTimeline: {deadline}\n\nShall I go ahead with this proposal?"
+      }
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+/* Leadpan: tokens do sistema visual ("Folha emoldurada", tema claro). Tudo que e cor, tamanho e tempo vem daqui. */
+:root {
+  /* superficies */
+  --ground: #f3f5f6;      /* moldura: menu e barra de cima */
+  --surface: #ffffff;     /* folha de trabalho */
+  --raised: #f4f6f8;
+  --active: #ebedee;
+  --border: #e8eaec;
+  --rule: #f0f1f2;
+  --control: #cdced1;
+  /* texto */
+  --text: #131416;
+  --muted: #5d5f60;
+  /* marca e dados */
+  --accent: #1b6c80;      /* estado selecionado, dado principal */
+  --gold: #a86f0c;        /* so a marca e a pepita */
+  --chart-1: #1b6c80;
+  --chart-2: #2f70bb;
+  --chart-3: #a86f0c;
+  /* significado */
+  --positive: #1e7b4f;
+  --negative: #c4242a;
+  --warning: #92400e;
+  --pill-positive-bg: #dcfae5; --pill-positive-ink: #04250e;
+  --pill-negative-bg: #ffedea; --pill-negative-ink: #831c1e;
+  --pill-warning-bg: #fffbeb; --pill-warning-ink: #92400e;
+  --pill-neutral-bg: #ebedee; --pill-neutral-ink: #353736;
+  /* forma e espaco */
+  --radius-card: 8px;
+  --radius-control: 6px;
+  --radius-sheet: 16px;
+  --sheet-inset: 8px;
+  --row-height: 48px;
+  --sidebar-width: 228px;
+  --gap: 24px;
+  --pad: 24px;
+  --control-height: 32px;
+  /* tipos */
+  --font-sans: "IBM Plex Sans", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace; /* taste-skill-ignore: Plex Mono so em telefones e numeros */
+  --fs-title: 22px;
+  --fs-section: 16px;
+  --fs-kpi: 28px;
+  --fs-body: 14px;
+  --fs-small: 13px;
+  /* movimento (arquetipo Corporate) */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in: cubic-bezier(0.3, 0, 1, 1);
+  --dur-fast: 120ms;
+  --dur: 200ms;
+  --dur-slow: 320ms;
+}
