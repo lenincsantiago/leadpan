@@ -53,14 +53,14 @@ def known_places(leads: list, findings: list) -> list:
     return rows
 
 
-def finding_to_lead(f: dict, search: dict, lead_id: str) -> dict:
+def finding_to_lead(f: dict, search: dict, lead_id: str, status: str = "suspect") -> dict:
     address = f.get("address") or ""
     return {
         "id": lead_id, "name": f.get("name") or "", "niche": f.get("category") or "", "bairro": bairro_from_address(address),
         "siteStatus": "TEM_SITE" if f.get("website") else "SEM_SITE", "temperature": "FRIO", "followUpDate": "", "nextAction": "",
         "googleRating": f.get("rating", ""), "googleReviews": f.get("reviews", ""), "tags": [], "phone": f.get("phone") or "",
         "email": f.get("email") or "", "website": f.get("website") or "", "value": "", "proposalValue": "", "proposalDate": "",
-        "packageName": "", "lossReason": "", "closedDate": "", "siteCost": "", "monthlyRevenue": "", "status": "Novo",
+        "packageName": "", "lossReason": "", "closedDate": "", "siteCost": "", "monthlyRevenue": "", "status": status,
         "mapsUrl": f.get("mapsUrl") or "", "extra": "", "notes": ("Endereço: " + re.sub(r"\s+", " ", address)) if address else "",
         "history": [{"type": "Outro", "text": f"Achado em busca: {search.get('text', '')} em {search.get('city', '')}",
                      "date": datetime.now(timezone.utc).isoformat()}],

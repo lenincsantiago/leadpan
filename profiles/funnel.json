@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "stages": [
+    {"key": "suspect", "kind": "work", "name": {"pt-BR": "Suspect", "en-US": "Suspect"}, "entryTask": {"type": "call", "days": 0}},
+    {"key": "prospecting", "kind": "work", "name": {"pt-BR": "Prospecção", "en-US": "Prospecting"}, "entryTask": {"type": "whatsapp", "days": 1}},
+    {"key": "qualification", "kind": "work", "name": {"pt-BR": "Qualificação", "en-US": "Qualification"}, "entryTask": {"type": "call", "days": 2}},
+    {"key": "scheduling", "kind": "work", "name": {"pt-BR": "Agendamento", "en-US": "Scheduling"}, "entryTask": {"type": "meeting", "days": 3}},
+    {"key": "negotiation", "kind": "work", "name": {"pt-BR": "Negociação", "en-US": "Negotiation"}, "entryTask": {"type": "whatsapp", "days": 2}},
+    {"key": "won", "kind": "won", "name": {"pt-BR": "Ganhos", "en-US": "Won"}},
+    {"key": "lost", "kind": "lost", "name": {"pt-BR": "Perdido", "en-US": "Lost"}},
+    {"key": "nurture", "kind": "nurture", "name": {"pt-BR": "Nutrição", "en-US": "Nurturing"}}
+  ]
+}

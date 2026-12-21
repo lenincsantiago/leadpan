@@ -1,9 +1,11 @@
 import http.client
 import json
 import os
+import shutil
 import tempfile
 import threading
 import unittest
+from datetime import date, timedelta
 
 from leadpan.__main__ import parse_args, prepare
 from leadpan.db import Store
@@ -27,7 +29,10 @@ class ApiSearchTest(unittest.TestCase):
         self.runner = Runner(self.store, self.data, lambda: self.kit)
         web = os.path.join(self.tmp.name, "web")
         os.makedirs(web)
-        self.srv = make_server(self.store, web, port=0, runner=self.runner)
+        prof = os.path.join(self.tmp.name, "profiles")
+        os.makedirs(prof)
+        shutil.copy(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "profiles", "funnel.json"), prof)
+        self.srv = make_server(self.store, web, port=0, runner=self.runner, profiles_dir=prof)
         self.port = self.srv.server_address[1]
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
         self.addCleanup(lambda: (self.runner.join(10), self.srv.shutdown(), self.srv.server_close()))
@@ -114,11 +119,120 @@ class ApiSearchTest(unittest.TestCase):
         self.assertEqual((s, b), (200, {"approved": 2}))
         self.assertNotEqual(h["x-rev"], rev0)
         _, _, leads = self.req("GET", "/api/leads")
-        self.assertEqual((len(leads), leads[0]["status"], leads[0]["siteStatus"] in ("SEM_SITE", "TEM_SITE")), (2, "Novo", True))
+        self.assertEqual((len(leads), leads[0]["status"], leads[0]["siteStatus"] in ("SEM_SITE", "TEM_SITE")), (2, "suspect", True))
         self.assertEqual(self.req("POST", "/api/findings/approve", {"ids": ids})[2], {"approved": 0})
         self.assertEqual(len(self.req("GET", "/api/leads")[2]), 2)
         counts = self.req("GET", "/api/findings?status=aprovado")[2]
         self.assertEqual((counts["total"], counts["counts"]["novo"], counts["counts"]["aprovado"]), (2, 3, 2))
+
+    def test_approve_creates_first_task_from_funnel_entry_task(self):
+        self.start()
+        self.run_search()
+        ids = [x["id"] for x in self.req("GET", "/api/findings?status=novo")[2]["items"]][:2]
+        self.req("POST", "/api/findings/approve", {"ids": ids})
+        leads = {l["id"]: l for l in self.req("GET", "/api/leads")[2]}
+        tasks = self.req("GET", "/api/tasks")[2]["tasks"]
+        self.assertEqual(len(tasks), 2)
+        today = date.today().isoformat()
+        for t in tasks:
+            self.assertEqual((t["type"], t["due"], t["status"]), ("call", today, "open"))
+            self.assertEqual((leads[t["leadId"]]["followUpDate"], leads[t["leadId"]]["nextAction"]), (today, "Ligar"))
+        self.assertEqual(self.req("POST", "/api/findings/approve", {"ids": ids})[2], {"approved": 0})
+        self.assertEqual(len(self.req("GET", "/api/tasks")[2]["tasks"]), 2)             # reaprovar nao duplica
+
+    def test_approve_uses_active_funnel_entry_task(self):
+        self.start()
+        funnel = self.req("GET", "/api/funnel")[2]["funnel"]
+        funnel["stages"][0]["entryTask"] = {"type": "email", "days": 2}
+        self.assertEqual(self.req("PUT", "/api/funnel", funnel)[0], 200)
+        self.run_search()
+        ids = [x["id"] for x in self.req("GET", "/api/findings?status=novo")[2]["items"]][:1]
+        self.req("POST", "/api/findings/approve", {"ids": ids})
+        t = self.req("GET", "/api/tasks")[2]["tasks"][0]
+        self.assertEqual((t["type"], t["due"]), ("email", (date.today() + timedelta(days=2)).isoformat()))
+        self.assertEqual(self.req("GET", "/api/leads")[2][0]["nextAction"], "Enviar e-mail")
+
+    def test_approve_reads_daily_cap_setting_and_falls_back_to_20_when_invalid(self):
+        self.start()
+        self.run_search()
+        ids = [x["id"] for x in self.req("GET", "/api/findings?status=novo")[2]["items"]]
+        for bad in ("abc", "0", "-3", "9999"):
+            self.store.set_setting("dailyTaskCap", bad)
+            self.assertEqual(self.srv.daily_cap(), 20, bad)
+        self.store.set_setting("dailyTaskCap", "2")
+        self.assertEqual(self.srv.daily_cap(), 2)
+        self.store.set_setting("dailyTaskCap", "1")
+        self.req("POST", "/api/findings/approve", {"ids": ids})
+        dues = sorted({t["due"] for t in self.req("GET", "/api/tasks")[2]["tasks"]})
+        self.assertEqual(len(dues), len(ids))                                          # cap 1: cada tarefa num dia
+
+    def _seed_findings(self):
+        self.start()
+        self.run_search()
+        items = self.req("GET", "/api/findings?status=novo")[2]["items"]
+        ids = [x["id"] for x in items]
+        self.req("POST", "/api/findings/approve", {"ids": ids[:1]})
+        self.req("POST", "/api/findings/discard", {"ids": ids[1:2]})
+        return ids
+
+    def test_delete_findings_api_by_ids_and_by_status(self):
+        ids = self._seed_findings()                          # ids[0] aprovado, ids[1] descartado, o resto novo
+        s, _, b = self.req("DELETE", "/api/findings", {"ids": [ids[0], ids[2]]})
+        self.assertEqual((s, b), (200, {"deleted": 1}))      # o novo (ids[2]) nao se apaga
+        s, _, b = self.req("DELETE", "/api/findings", {"status": "descartado"})
+        self.assertEqual((s, b), (200, {"deleted": 1}))
+        counts = self.req("GET", "/api/findings?status=novo")[2]["counts"]
+        self.assertEqual((counts["aprovado"], counts["descartado"]), (0, 0))
+        self.assertGreaterEqual(counts["novo"], 1)
+
+    def test_delete_search_api_ok_404_and_409_while_running(self):
+        ids = self._seed_findings()
+        sid = self.store.list_searches()[0]["id"]
+        running = self.store.create_search("em andamento", "Cidade Falsa", {})          # nasce 'queued': conta como em andamento
+        self.assertEqual(self.req("DELETE", f"/api/searches/{running}")[0], 409)
+        self.assertEqual(self.req("DELETE", "/api/searches/987654")[0], 404)
+        s, _, b = self.req("DELETE", f"/api/searches/{sid}")
+        self.assertEqual((s, b), (200, {"deleted": True}))
+        self.assertEqual(self.req("GET", f"/api/searches/{sid}")[0], 404)
+        counts = self.req("GET", "/api/findings?status=aprovado")[2]["counts"]
+        self.assertEqual((counts["aprovado"], counts["descartado"], counts["novo"]), (1, 0, 0))
+
+    def test_reset_requires_confirm_true(self):
+        self.start()
+        self.store.upsert_leads([{"id": "L1", "name": "Falso 1", "status": "suspect"}])
+        for body in ({}, {"confirm": "true"}, {"confirm": False}, {"confirm": 1}, [True]):
+            self.assertEqual(self.req("POST", "/api/reset", body)[0], 400, body)
+        self.assertEqual(len(self.store.list_leads()), 1)
+
+    def test_reset_refused_while_search_running(self):
+        self.start()
+        self.store.create_search("em andamento", "Cidade Falsa", {})
+        self.store.upsert_leads([{"id": "L1", "name": "Falso 1", "status": "suspect"}])
+        self.assertEqual(self.req("POST", "/api/reset", {"confirm": True})[0], 409)
+        self.assertEqual(len(self.store.list_leads()), 1)
+
+    def test_reset_returns_backup_name_and_backup_opens(self):
+        self._seed_findings()
+        self.store.upsert_leads([{"id": "L1", "name": "Falso 1", "status": "suspect"}])
+        self.store.set_setting("goal", "500")
+        s, h, b = self.req("POST", "/api/reset", {"confirm": True})
+        self.assertEqual(s, 200)
+        self.assertRegex(b["backup"], r"^leadpan-\d{8}-\d{6}\.db$")
+        self.assertEqual(b["rev"], self.store.rev())
+        old = Store(os.path.join(self.data, "backups", b["backup"]))
+        self.assertGreaterEqual(len(old.list_leads()), 1)
+        self.assertEqual((self.store.list_leads(), self.store.list_searches()), ([], []))
+        self.assertEqual(self.store.get_setting("goal"), "500")
+
+    def test_delete_findings_api_bad_bodies_are_400(self):
+        self.start()
+        for body in ({"ids": []}, {"ids": list(range(501))}, {"ids": "x"}, [True], {}, {"status": "novo"}, {"status": "aprovado", "ids": [1]},
+                     {"status": "aprovado", "search": "x"}, {"status": "aprovado", "search": True}):
+            self.assertEqual(self.req("DELETE", "/api/findings", body)[0], 400, body)
+
+    def test_delete_findings_unknown_ids_delete_zero(self):
+        self.start()
+        self.assertEqual(self.req("DELETE", "/api/findings", {"ids": [987654]})[0:3:2], (200, {"deleted": 0}))
 
     def test_approved_leads_are_excluded_from_next_search(self):
         self.start()

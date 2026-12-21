@@ -10,7 +10,7 @@ O Leadpan busca empresas no Google Maps usando o kit [google-maps-scraper-kit](h
 2. Deixe o kit em `~/google-maps-scraper-kit` **ou** guarde a pasta onde quiser.
 3. No Leadpan, abra **Configurações**, campo **Pasta do kit**, e informe o caminho (deixe em branco se usou `~/google-maps-scraper-kit`).
 4. Abra **Buscar**, escolha o tipo de cliente, a cidade e os filtros, e clique em **Buscar**. O Leadpan liga e desliga o motor do kit sozinho, **uma busca por vez**.
-5. Os resultados caem em **Achados**: aprove os bons (viram leads "Novo" no funil) e descarte o resto. Lugares já aprovados, descartados ou que já são seus leads não voltam.
+5. Os resultados caem em **Achados**: aprove os bons (viram leads na primeira etapa do funil, já com a primeira tarefa) e descarte o resto. Lugares já aprovados, descartados ou que já são seus leads não voltam.
 
 ## Problemas comuns
 
@@ -37,7 +37,7 @@ Leadpan finds businesses on Google Maps using the third-party kit [google-maps-s
 2. Keep the kit in `~/google-maps-scraper-kit` **or** store the folder anywhere you like.
 3. In Leadpan open **Settings**, field **Kit folder**, and enter the path (leave it blank if you used `~/google-maps-scraper-kit`).
 4. Open **Search**, pick the client type, the city and the filters, and click **Search**. Leadpan starts and stops the kit's engine by itself, **one search at a time**.
-5. Results land in **Findings**: approve the good ones (they become "New" leads in the funnel) and discard the rest. Places already approved, discarded or already your leads do not come back.
+5. Results land in **Findings**: approve the good ones (they become leads in the first funnel stage, already with their first task) and discard the rest. Places already approved, discarded or already your leads do not come back.
 
 ## Common problems
 

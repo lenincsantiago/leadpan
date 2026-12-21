@@ -36,9 +36,10 @@ class SearchDbTest(unittest.TestCase):
         con.close()
         s = Store(old)
         self.assertEqual(len(s.list_leads()), 3)
-        self.assertEqual(s.rev(), 7)
+        self.assertEqual(s.rev(), 8)           # 7 + 1: leads sem etapa foram para a primeira etapa (versao 3)
+        self.assertEqual({l["status"] for l in s.list_leads()}, {"suspect"})
         con = sqlite3.connect(old)
-        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 2)
+        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 4)
         names = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         con.close()
         self.assertTrue({"searches", "findings"} <= names)
@@ -69,9 +70,121 @@ class SearchDbTest(unittest.TestCase):
         self.assertEqual(self.store.approve_findings(ids[:1]), [])          # de novo: nada
         stored = self.store.list_leads()
         self.assertEqual(len(stored), 1)
-        self.assertEqual((stored[0]["status"], stored[0]["placeId"]), ("Novo", leads[0]["placeId"]))
+        self.assertEqual((stored[0]["status"], stored[0]["placeId"]), ("suspect", leads[0]["placeId"]))
         self.assertEqual(stored[0]["history"][0]["text"], "Achado em busca: agências em Cidade Falsa")
         self.assertEqual(self.store.finding_counts()["aprovado"], 1)
+
+    def test_approve_uses_given_first_stage(self):
+        self.store.add_findings(self.sid, [f(1)])
+        ids = [x["id"] for x in self.store.list_findings(status="novo")["items"]]
+        lead = self.store.approve_findings(ids, status="triagem")[0]
+        self.assertEqual((lead["status"], self.store.list_leads()[0]["status"]), ("triagem", "triagem"))
+
+    def test_approve_with_entry_task_creates_task_and_mirrors_schedule(self):
+        from datetime import date, timedelta
+        self.store.add_findings(self.sid, [f(1), f(2)])
+        ids = [x["id"] for x in self.store.list_findings(status="novo")["items"]]
+        leads = self.store.approve_findings(ids, entry_task={"type": "call", "days": 2})
+        due = (date.today() + timedelta(days=2)).isoformat()
+        self.assertEqual({(l["followUpDate"], l["nextAction"]) for l in leads}, {(due, "Ligar")})
+        tasks = self.store.list_tasks()
+        self.assertEqual(sorted(t["leadId"] for t in tasks), sorted(l["id"] for l in leads))
+        self.assertEqual({(t["type"], t["due"], t["status"]) for t in tasks}, {("call", due, "open")})
+        self.assertEqual({(l["followUpDate"], l["nextAction"]) for l in self.store.list_leads()}, {(due, "Ligar")})
+
+    def _approve_n(self, n, cap, days=1):
+        from datetime import date
+        self.store.add_findings(self.sid, [f(i) for i in range(1, n + 1)])
+        ids = [x["id"] for x in self.store.list_findings(status="novo")["items"]]
+        leads = self.store.approve_findings(ids, entry_task={"type": "call", "days": days}, daily_cap=cap)
+        return [(t["due"], l["followUpDate"]) for l in leads for t in self.store.list_tasks(lead_id=l["id"])], date.today()
+
+    def test_approve_spreads_entry_tasks_by_daily_cap(self):
+        from datetime import timedelta
+        pairs, base = self._approve_n(5, 2)
+        want = [(base + timedelta(days=1 + i // 2)).isoformat() for i in range(5)]
+        self.assertEqual([p[0] for p in pairs], want)
+        self.assertEqual([p[1] for p in pairs], want)
+
+    def test_approve_cap_one_gives_one_per_day(self):
+        from datetime import timedelta
+        pairs, base = self._approve_n(3, 1, days=0)
+        self.assertEqual([p[0] for p in pairs], [(base + timedelta(days=i)).isoformat() for i in range(3)])
+
+    def test_approve_twice_does_not_shift_dates_or_duplicate(self):
+        self.store.add_findings(self.sid, [f(1), f(2)])
+        ids = [x["id"] for x in self.store.list_findings(status="novo")["items"]]
+        self.store.approve_findings(ids, entry_task={"type": "call", "days": 0}, daily_cap=1)
+        before = sorted(t["due"] for t in self.store.list_tasks())
+        self.assertEqual(self.store.approve_findings(ids, entry_task={"type": "call", "days": 0}, daily_cap=1), [])
+        self.assertEqual(sorted(t["due"] for t in self.store.list_tasks()), before)
+
+    def test_daily_cap_counts_tasks_already_open_across_approvals(self):
+        from collections import Counter
+        self.store.add_findings(self.sid, [f(i) for i in range(1, 7)])
+        ids = [x["id"] for x in self.store.list_findings(status="novo")["items"]]
+        entry = {"type": "call", "days": 0}
+        self.store.approve_findings(ids[:3], entry_task=entry, daily_cap=2)
+        self.store.approve_findings(ids[3:], entry_task=entry, daily_cap=2)
+        self.assertEqual(sorted(Counter(t["due"] for t in self.store.list_tasks()).values()), [2, 2, 2])
+
+    def _three(self):
+        """Um achado novo, um aprovado e um descartado."""
+        self.store.add_findings(self.sid, [f(1), f(2), f(3)])
+        ids = [x["id"] for x in self.store.list_findings()["items"]]
+        self.store.approve_findings([ids[1]])
+        self.store.set_findings_status([ids[2]], "descartado")
+        return ids
+
+    def test_delete_findings_by_ids_only_removes_approved_and_discarded(self):
+        new, approved, discarded = self._three()
+        self.assertEqual(self.store.delete_findings(ids=[new, approved, discarded, 99999]), 2)
+        self.assertEqual([x["id"] for x in self.store.list_findings()["items"]], [new])
+
+    def test_delete_findings_by_status_with_optional_search(self):
+        _, approved, discarded = self._three()
+        other = self.store.create_search("outra", "Cidade Falsa", {})
+        self.store.add_findings(other, [f(4)])
+        d4 = [x["id"] for x in self.store.list_findings(search_id=other)["items"]][0]
+        self.store.set_findings_status([d4], "descartado")
+        self.assertEqual(self.store.delete_findings(status="descartado", search_id=other), 1)
+        self.assertEqual(self.store.delete_findings(status="descartado"), 1)
+        self.assertEqual(self.store.delete_findings(status="aprovado"), 1)
+        self.assertEqual(self.store.finding_counts(), {"novo": 1, "aprovado": 0, "descartado": 0})
+
+    def test_delete_findings_rejects_bad_arguments(self):
+        for kw in ({}, {"ids": [1], "status": "aprovado"}, {"status": "novo"}, {"status": "x"}, {"ids": "1"}, {"ids": [True]}, {"search_id": 1}):
+            with self.assertRaises(ValueError, msg=kw):
+                self.store.delete_findings(**kw)
+
+    def test_deleted_discarded_place_returns_in_next_search(self):
+        _, _, discarded = self._three()
+        self.assertEqual(self.store.add_findings(self.sid, [f(3)]), (0, 1))
+        self.store.delete_findings(ids=[discarded])
+        self.assertEqual(self.store.add_findings(self.sid, [f(3)]), (1, 0))
+
+    def test_deleted_approved_place_stays_hidden_while_lead_exists(self):
+        _, approved, _ = self._three()
+        self.store.delete_findings(ids=[approved])
+        self.assertEqual(len(self.store.list_leads()), 1)
+        self.assertEqual(self.store.add_findings(self.sid, [f(2)]), (0, 1))
+
+    def test_delete_search_keeps_approved_findings_and_removes_the_rest(self):
+        new, approved, discarded = self._three()
+        self.assertTrue(self.store.delete_search(self.sid))
+        self.assertIsNone(self.store.get_search(self.sid))
+        self.assertEqual([x["id"] for x in self.store.list_findings()["items"]], [approved])
+        self.assertEqual(len(self.store.list_leads()), 1)
+
+    def test_delete_search_unknown_returns_false(self):
+        self.assertFalse(self.store.delete_search(987654))
+
+    def test_approve_without_entry_task_creates_none(self):
+        self.store.add_findings(self.sid, [f(1)])
+        ids = [x["id"] for x in self.store.list_findings(status="novo")["items"]]
+        lead = self.store.approve_findings(ids)[0]
+        self.assertEqual((lead["followUpDate"], lead["nextAction"]), ("", ""))
+        self.assertEqual(self.store.list_tasks(), [])
 
     def test_discard_and_restore(self):
         self.store.add_findings(self.sid, [f(1), f(2)])

@@ -7,6 +7,8 @@ import json
 import os
 import re
 
+from .funnel import FUNNEL_FILE
+
 LANGS = ("pt-BR", "en-US")
 KINDS = ("first", "offer", "follow_up", "last", "proposal")
 SIGNALS = ("noWebsite", "poorSite", "lowRating", "manyReviews", "hasEmail")
@@ -180,7 +182,7 @@ def load_presets(dir_path, catalog=None):
         catalog = load_catalog(dir_path)
     out = []
     for name in sorted(os.listdir(dir_path)):
-        if not name.endswith(".json") or name == CATALOG_FILE:
+        if not name.endswith(".json") or name in (CATALOG_FILE, FUNNEL_FILE):
             continue
         with open(os.path.join(dir_path, name), encoding="utf-8") as f:
             out.append(validate_profile(json.load(f), catalog))

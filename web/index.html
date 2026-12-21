@@ -56,6 +56,7 @@
   <div class="card"><h2>Meta e valores</h2><div class="dash-list" id="salesSummary"></div></div>
   <div class="card" id="clientsGoalCard" hidden><h2>Meta de clientes</h2><div class="dash-list" id="clientsGoalBody"></div></div>
   </div>
+  <div class="card" id="bdrCard"><h2>Atividade de BDR</h2><label class="field"><span>Período</span><select id="bdrRange" aria-label="Período da atividade de BDR"><option value="7">7 dias</option><option value="30">30 dias</option></select></label><div class="dash-list" id="bdrBody"></div></div>
   <div class="card"><h2>Hoje</h2><div class="mini-stat" id="todaySummary"></div><div class="dash-list" id="todayList"></div></div>
 </div>
 </section>
@@ -78,7 +79,7 @@
       <option value="">Todas as temperaturas</option><option value="QUENTE">Quente</option><option value="MORNO">Morno</option><option value="FRIO">Frio</option>
     </select>
     <select id="stageFilter" aria-label="Filtrar por etapa do funil">
-      <option value="">Todas as etapas</option><option>Novo</option><option>Contato inicial</option><option>Conversa iniciada</option><option>Fazendo protótipo</option><option>Proposta enviada</option><option>Negociação</option><option>Fechado</option><option>Perdido</option>
+      <option value="">Todas as etapas</option>
     </select>
     <select id="followFilter" aria-label="Filtrar por retorno">
       <option value="">Todos os retornos</option><option value="overdue">Follow-up vencido</option><option value="scheduled">Com retorno agendado</option>
@@ -154,6 +155,8 @@
   <button id="findingsApprove" class="primary">Aprovar</button>
   <button id="findingsDiscard">Descartar</button>
   <button id="findingsRestore">Restaurar</button>
+  <button id="findingsDelete" class="danger">Apagar selecionados</button>
+  <button id="findingsDeleteAll" class="danger">Esvaziar esta aba</button>
 </div>
 <div id="findingsTableWrap" class="desktop-table table-wrap">
   <table>
@@ -181,6 +184,20 @@
     <h2>WhatsApp</h2>
     <p class="notice">Código do país usado quando o telefone do lead não traz o país (55 = Brasil, 1 = EUA).</p>
     <label class="field"><span>Código do país do WhatsApp</span><input id="countryCode" type="text" inputmode="numeric" maxlength="4" size="4" aria-label="Código do país do WhatsApp"></label>
+  </div>
+  <div class="card">
+    <h2>Tarefas</h2>
+    <p class="notice">Ao aprovar muitos achados de uma vez, no máximo este número de tarefas cai no mesmo dia; o resto vai para os dias seguintes.</p>
+    <label class="field"><span>Limite diário de tarefas ao aprovar</span><input id="dailyCapInput" type="number" min="1" max="200" step="1" aria-label="Limite diário de tarefas ao aprovar"></label>
+  </div>
+  <div class="card wide" id="funnelCard">
+    <h2>Funil de vendas</h2>
+    <p class="notice">As etapas do kanban. Renomear não muda os leads. As etapas de trabalho vêm primeiro; Ganhos, Perdido e Nutrição ficam sempre no fim. Remover uma etapa move os leads dela para a etapa vizinha.</p>
+    <form id="funnelForm" novalidate>
+      <div id="fnList" class="fn-list" role="list"></div>
+      <p id="fnError" class="dialog-error" role="alert"></p>
+      <div class="config-actions"><button type="button" id="fnAdd">Adicionar etapa</button><button type="button" id="fnReset">Restaurar padrão</button><button type="submit" class="primary" id="fnSave">Salvar funil</button></div>
+    </form>
   </div>
   <div class="card wide" id="profileCard" hidden>
     <h2>Perfil de prospecção</h2>
@@ -240,6 +257,11 @@
     </div>
     <p class="notice">O Leadpan roda neste computador. Os dados ficam no arquivo leadpan.db, na pasta de dados, com cópias automáticas em backups. Mesmo assim, exporte um backup completo de vez em quando.</p>
   </div>
+  <div class="card" id="resetCard">
+    <h2>Apagar dados</h2>
+    <p class="notice">Apaga todos os leads, tarefas, achados e buscas. O perfil, o funil e as configurações ficam. Antes de apagar, o Leadpan guarda uma cópia na pasta backups.</p>
+    <button type="button" id="resetBtn" class="danger">Apagar todos os leads, tarefas, achados e buscas</button>
+  </div>
 </div>
 </section>
 
@@ -254,6 +276,19 @@
   <form id="leadForm">
   <div class="modal-body">
     <p class="notice">Edite os dados comerciais, agende o próximo contato e registre observações. Tudo fica salvo neste computador.</p>
+    <section class="tasks-panel" id="tasksPanel" aria-labelledby="tasksTitle">
+      <h3 id="tasksTitle" class="form-section">Tarefas</h3>
+      <p class="notice" id="taskNeedsSave" hidden>Salve o lead antes de criar tarefas.</p>
+      <div id="taskList" class="task-list" role="list"></div>
+      <p class="task-suggest" id="taskSuggestBox" hidden><button type="button" id="taskSuggest" class="subtle"></button></p>
+      <div class="task-new" id="taskNewBox">
+        <div class="field"><label for="newTaskType">Tipo</label><select id="newTaskType"><option value="call">Ligação</option><option value="whatsapp">WhatsApp</option><option value="email">E-mail</option><option value="meeting">Agendamento</option><option value="other">Outra tarefa</option></select></div>
+        <div class="field"><label for="newTaskDue">Data</label><input id="newTaskDue" type="date"></div>
+        <div class="field"><label for="newTaskTime">Hora (opcional)</label><input id="newTaskTime" type="time"></div>
+        <div class="field task-note"><label for="newTaskNote">Observação (opcional)</label><input id="newTaskNote" maxlength="1000"></div>
+        <div class="field"><button type="button" id="addTaskBtn" class="subtle">Adicionar tarefa</button></div>
+      </div>
+    </section>
     <div class="form-grid">
 <h3 class="form-section full">Empresa</h3>
 <div class="field full"><label for="name">Nome da empresa *</label><input id="name" name="name" required></div>
@@ -270,7 +305,7 @@
 <h3 class="form-section full">Negociação</h3>
 <div class="field"><label for="siteStatus">Status do site</label><select id="siteStatus" name="siteStatus"><option value="SEM_SITE">Não tem site</option><option value="SITE_RUIM">Tem site ruim</option><option value="TEM_SITE">Tem site</option></select></div>
 <div class="field"><label for="temperature">Temperatura da negociação</label><select id="temperature" name="temperature"><option value="FRIO">Frio</option><option value="MORNO">Morno</option><option value="QUENTE">Quente</option></select></div>
-<div class="field"><label for="status">Etapa do funil</label><select id="status" name="status"><option>Novo</option><option>Contato inicial</option><option>Conversa iniciada</option><option>Fazendo protótipo</option><option>Proposta enviada</option><option>Negociação</option><option>Fechado</option><option>Perdido</option></select></div>
+<div class="field"><label for="status">Etapa do funil</label><select id="status" name="status"></select></div>
 <div class="field"><label for="nextAction">Próxima ação</label><select id="nextAction"><option value="">Definir próxima ação</option><option>Ligar</option><option>Enviar WhatsApp</option><option>Enviar e-mail</option><option>Agendar reunião</option><option>Enviar proposta</option><option>Visita presencial</option><option>Fazer follow-up</option></select></div>
 <div class="field"><label for="followUpDate">Próximo follow-up</label><input id="followUpDate" name="followUpDate" type="date"></div>
 <div class="field"><label for="value">Valor estimado (R$)</label><input id="value" name="value" type="number" min="0" step="0.01"></div>
@@ -388,6 +423,8 @@
 <script src="js/tabs.js"></script>
 <script src="js/search.js"></script>
 <script src="js/profile.js"></script>
+<script src="js/funnel.js"></script>
+<script src="js/tasks.js"></script>
 <script src="js/motion.js"></script>
 <script src="app.js"></script>
 </body>

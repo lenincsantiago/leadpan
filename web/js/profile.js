@@ -124,7 +124,7 @@ function typeOptions(profile,catalog,lang){
 }
 
 // Quantos leads foram fechados no mês ("YYYY-MM").
-const closedThisMonth=(leads,month)=>(leads||[]).filter(l=>l.status==='Fechado'&&String(l.closedDate||'').startsWith(month)).length;
+const closedThisMonth=(leads,month,wonKey)=>(leads||[]).filter(l=>wonKey&&l.status===wonKey&&String(l.closedDate||'').startsWith(month)).length;
 
 // Erro do servidor ("messages.last.pt-BR[0].text: motivo") -> qual texto e o motivo, para mostrar em linguagem simples.
 function parseProfileError(detail){

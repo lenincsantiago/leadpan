@@ -8,7 +8,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JS = os.path.join(ROOT, "web", "js", "profile.js")
 PROFILES = os.path.join(ROOT, "profiles")
-ENV = {"today": "2026-12-14", "isOpen": True, "inProposal": ["Proposta enviada", "Negociação"]}
+ENV = {"today": "2026-12-14", "isOpen": True, "inProposal": ["negotiation"]}
 
 
 def old_score(l, env=ENV):
@@ -55,12 +55,12 @@ class ProfileJsTest(unittest.TestCase):
         leads = [
             {}, {"siteStatus": "SEM_SITE"}, {"siteStatus": "SITE_RUIM", "temperature": "QUENTE"},
             {"siteStatus": "TEM_SITE", "temperature": "MORNO", "value": "1500"},
-            {"siteStatus": "SEM_SITE", "temperature": "QUENTE", "followUpDate": "2026-12-01", "status": "Proposta enviada",
+            {"siteStatus": "SEM_SITE", "temperature": "QUENTE", "followUpDate": "2026-12-01", "status": "negotiation",
              "history": [{"type": "Resposta recebida"}], "value": 2000},
-            {"followUpDate": "2026-12-14"}, {"followUpDate": "2026-12-15"}, {"status": "Negociação"},
+            {"followUpDate": "2026-12-14"}, {"followUpDate": "2026-12-15"}, {"status": "negotiation"},
             {"history": [{"type": "WhatsApp enviado"}]}, {"value": "1499.99"},
             {"siteStatus": "SEM_SITE", "googleRating": 2.1, "googleReviews": 500, "email": "a@falso.test"},
-            {"siteStatus": "SITE_RUIM", "temperature": "QUENTE", "followUpDate": "2026-01-01", "status": "Negociação", "history": [{"type": "Resposta recebida"}], "value": 9999},
+            {"siteStatus": "SITE_RUIM", "temperature": "QUENTE", "followUpDate": "2026-01-01", "status": "negotiation", "history": [{"type": "Resposta recebida"}], "value": 9999},
         ]
         got = self.js(f"{json.dumps(leads)}.map(l=>S.scoreLead(sites,l,ENV))")
         self.assertEqual(got, [old_score(l) for l in leads])
@@ -259,11 +259,12 @@ class ProfileJsTest(unittest.TestCase):
         self.assertEqual([o["id"] for o in self.js(f"S.typeOptions({p},CAT,'pt-BR')")], ["dentists"])
 
     def test_closed_this_month(self):
-        leads = [{"status": "Fechado", "closedDate": "2026-12-03"}, {"status": "Fechado", "closedDate": "2026-12-30"},
-                 {"status": "Fechado", "closedDate": "2026-11-30"}, {"status": "Fechado"}, {"status": "Perdido", "closedDate": "2026-12-05"},
-                 {"status": "Novo", "closedDate": "2026-12-05"}]
-        self.assertEqual(self.js(f"S.closedThisMonth({json.dumps(leads)},'2026-12')"), 2)
-        self.assertEqual(self.js("S.closedThisMonth([],'2026-12')"), 0)
+        leads = [{"status": "won", "closedDate": "2026-12-03"}, {"status": "won", "closedDate": "2026-12-30"},
+                 {"status": "won", "closedDate": "2026-11-30"}, {"status": "won"}, {"status": "lost", "closedDate": "2026-12-05"},
+                 {"status": "suspect", "closedDate": "2026-12-05"}]
+        self.assertEqual(self.js(f"S.closedThisMonth({json.dumps(leads)},'2026-12','won')"), 2)
+        self.assertEqual(self.js("S.closedThisMonth([],'2026-12','won')"), 0)
+        self.assertEqual(self.js(f"S.closedThisMonth({json.dumps(leads)},'2026-12','ganho_x')"), 0)
 
     def test_message_context_follows_message_language(self):
         en_empty = self.js("S.messageContext('en-US',{name:'',value:0,monthly:0,days:0,rating:0})")

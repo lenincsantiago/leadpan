@@ -1,10 +1,7 @@
 'use strict';
 /* Peneira de vendas: quantos leads chegaram a cada etapa. sieveModel e pura (testada com node); drawSieve desenha no DOM. */
-const SIEVE_LOST='Perdido';
-
-// Etapa de um lead = posicao em `stages` (sem 'Perdido'); perdidos e etapas desconhecidas ficam de fora.
-function sieveModel(leads,stages){
-  const list=stages.filter(s=>s!==SIEVE_LOST);
+// Etapa de um lead = posicao em `list` (chaves do funil, ver sieveKeys); quem nao esta na lista (perdidos, etapa desconhecida) fica de fora.
+function sieveModel(leads,list){
   const count=list.map(()=>0);
   for(const l of leads||[]){
     const i=list.indexOf(l&&l.status);

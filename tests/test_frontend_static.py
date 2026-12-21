@@ -15,7 +15,7 @@ class FrontendStaticTest(unittest.TestCase):
 
     def test_normalize_keeps_place_id_and_cid(self):
         src = app()
-        body = src[src.index("function normalize("):src.index("function normalize(") + 3000]
+        body = src[src.index("function normalize("):src.index("function normalize(") + 4000]
         self.assertIn("placeId:pick('placeId')", body)
         self.assertIn("cid:pick('cid')", body)
 
@@ -56,6 +56,316 @@ class FrontendStaticTest(unittest.TestCase):
         with open(os.path.join(WEB, "index.html"), encoding="utf-8") as f:
             html = f.read()
         self.assertLess(html.index("js/profile.js"), html.index('src="app.js"'))
+
+    def test_funnel_script_loads_before_app(self):
+        with open(os.path.join(WEB, "index.html"), encoding="utf-8") as f:
+            html = f.read()
+        self.assertLess(html.index("js/funnel.js"), html.index('src="app.js"'))
+
+    def test_app_has_no_hardcoded_stage_names(self):
+        src = app()
+        for needle in ("const STAGES", "const CLOSED", "const IN_PROPOSAL", "STAGES.", "CLOSED."):
+            self.assertNotIn(needle, src)
+        self.assertIsNone(re.search(r"""['"](Novo|Contato inicial|Conversa iniciada|Fazendo protótipo|Negociação|Fechado|Perdido)['"]""", src))
+
+    def test_stage_selects_are_filled_by_script(self):
+        with open(os.path.join(WEB, "index.html"), encoding="utf-8") as f:
+            html = f.read()
+        flt = re.search(r'<select id="stageFilter".*?</select>', html, re.S).group(0)
+        status = re.search(r'<select id="status".*?</select>', html, re.S).group(0)
+        self.assertEqual(len(re.findall(r"<option", flt)), 1)       # so "Todas as etapas"; as etapas vem do funil
+        self.assertEqual(len(re.findall(r"<option", status)), 0)
+        self.assertIn("function renderStageOptions", app())
+
+    def test_funnel_is_fetched_before_leads(self):
+        src = app()
+        body = src[src.index("async function load()"):][:600]
+        self.assertLess(body.index("/api/funnel"), body.index("/api/leads"))
+
+    def test_tasks_script_loads_before_app(self):
+        with open(os.path.join(WEB, "index.html"), encoding="utf-8") as f:
+            html = f.read()
+        self.assertLess(html.index("js/tasks.js"), html.index('src="app.js"'))
+
+    def test_tasks_panel_has_labeled_controls(self):
+        with open(os.path.join(WEB, "index.html"), encoding="utf-8") as f:
+            html = f.read()
+        panel = html[html.index('id="tasksPanel"'):]
+        panel = panel[:panel.index('<div class="form-grid">')]
+        for ident in ("taskList", "taskSuggest", "newTaskType", "newTaskDue", "newTaskTime", "newTaskNote", "addTaskBtn"):
+            self.assertIn(f'id="{ident}"', panel)
+        for tag in re.findall(r"<(?:input|select)[^>]*>", panel):
+            ident = re.search(r'id="([^"]+)"', tag).group(1)
+            self.assertTrue(f'for="{ident}"' in panel or "aria-label=" in tag, ident)
+
+    def test_task_text_is_never_put_in_innerhtml_unescaped(self):
+        src = app()
+        body = src[src.index("function renderTasksPanel"):][:3500]
+        body = body[:body.index("\n}\n")]
+        self.assertNotIn("innerHTML", body)
+
+    def test_tasks_are_loaded_in_load(self):
+        src = app()
+        body = src[src.index("async function load()"):][:600]
+        self.assertIn("loadTasks(", body)
+        helper = src[src.index("async function loadTasks"):][:600]
+        self.assertIn("/api/tasks", helper)
+
+    def test_history_renders_through_timeline(self):
+        src = app()
+        body = src[src.index("function renderHistory"):][:900]
+        self.assertIn("taskTimeline(", body)
+
+    def test_contact_done_creates_tasks_not_direct_schedule(self):
+        src = app()
+        for name in ("async function contactDone", "async function proposalDone"):
+            body = src[src.index(name):]
+            body = body[:body.index("\n}\n")]
+            self.assertNotIn("l.followUpDate=", body, name)
+            self.assertNotIn("l.nextAction=", body, name)
+            self.assertIn("recordContact(", body, name)
+        helper = src[src.index("async function recordContactNow"):]
+        helper = helper[:helper.index("\n}\n")]
+        self.assertIn("syncSchedule(", helper)
+        self.assertIn("/api/tasks", helper)
+
+    def test_dashboard_today_uses_task_groups(self):
+        src = app()
+        body = src[src.index("function renderDashboard"):][:6000]
+        self.assertIn("taskTodayGroups(", body)
+        self.assertIn("taskDoneOnDay(", body)
+
+    def test_history_keeps_task_link(self):
+        src = app()
+        body = src[src.index("function normalize("):][:4000]
+        self.assertIn("taskId", body)
+
+    def test_funnel_card_has_entry_task_controls_with_labels(self):
+        src = app()
+        body = src[src.index("function drawFunnelList"):]
+        body = body[:body.index("\n}\n")]
+        self.assertNotIn("innerHTML", body)
+        self.assertIn("setAttribute('aria-label'", body)
+        self.assertIn("entryTask", body)
+        self.assertIn("'number'", body)
+
+    def test_backup_payload_includes_tasks(self):
+        src = app()
+        body = src[src.index("$('backupBtn').onclick"):][:900]
+        self.assertIn("/api/tasks", body)
+        self.assertIn("tasks", body)
+
+    def test_restore_replaces_tasks_when_present(self):
+        src = app()
+        body = src[src.index("$('backupFile').addEventListener"):][:2600]
+        self.assertIn("replace=1", body)
+        self.assertIn("obj.tasks", body)
+
+    def test_backup_asks_for_all_tasks_not_only_5000(self):
+        src = app()
+        body = src[src.index("$('backupBtn').onclick"):][:900]
+        self.assertIn("limit=100000", body)
+
+    def test_restore_checks_tasks_before_replacing_leads(self):
+        src = app()
+        body = src[src.index("$('backupFile').addEventListener"):][:2600]
+        self.assertLess(body.index("obj.tasks"), body.index("await save()"))
+
+    def test_deleting_task_clears_schedule_of_lead(self):
+        src = app()
+        self.assertIn("function syncSchedule(l,hadTask", src)
+        self.assertIn("afterTaskChange(l,t('Tarefa excluída.'),true)", src)
+
+    def test_contact_and_add_task_are_guarded_against_double_click(self):
+        src = app()
+        helper = src[src.index("async function recordContact"):]
+        helper = helper[:helper.index("\n}\n")]
+        self.assertIn("contactBusy", helper)
+        add = src[src.index("$('addTaskBtn').onclick"):][:700]
+        self.assertIn("disabled", add)
+
+    def test_today_card_has_complete_button_for_tasks(self):
+        src = app()
+        body = src[src.index("function renderDashboard"):][:6500]
+        self.assertIn("data-dash-done", body)
+        self.assertIn("data-dash-done", src[src.index("const doneBtn=e.target.closest"):][:300])
+
+    def test_daily_cap_input_is_labeled_and_saves_setting(self):
+        with open(os.path.join(WEB, "index.html"), encoding="utf-8") as f:
+            html = f.read()
+        self.assertIn('id="dailyCapInput"', html)
+        tag = re.search(r'<input[^>]*id="dailyCapInput"[^>]*>', html).group(0)
+        self.assertIn("aria-label=", tag)
+        self.assertIn("setSetting('dailyTaskCap'", app())
+
+    def _offer_body(self):
+        src = app()
+        body = src[src.index("async function offerSuggestion"):]
+        return body[:body.index("\n}\n")]
+
+    def test_offer_suggestion_uses_task_suggestion_and_no_innerhtml(self):
+        body = self._offer_body()
+        self.assertIn("taskSuggestion(", body)
+        self.assertNotIn("innerHTML", body)
+
+    def test_complete_task_offers_suggestion(self):
+        src = app()
+        body = src[src.index("async function completeTaskUi"):]
+        body = body[:body.index("\n}\n")]
+        self.assertIn("offerSuggestion(", body)
+
+    def test_offer_suggestion_is_guarded_against_double_accept(self):
+        self.assertIn("suggestBusy", self._offer_body())
+
+    def test_offer_suggestion_skips_missing_stage(self):
+        body = self._offer_body()
+        self.assertIn("suggestStageKey(", body)
+        self.assertIn("if(target", body)
+
+    def _after_stage_body(self):
+        src = app()
+        body = src[src.index("async function afterStageChange"):]
+        return body[:body.index("\n}\n")]
+
+    def test_move_lead_and_form_save_call_after_stage_change(self):
+        src = app()
+        move = src[src.index("async function moveLead"):][:900]
+        self.assertIn("afterStageChange(", move)
+        submit = src[src.index("$('leadForm').addEventListener('submit'"):][:1200]
+        self.assertIn("afterStageChange(", submit)
+
+    def test_after_stage_change_asks_return_date_only_for_nurture_kind(self):
+        body = self._after_stage_body()
+        self.assertIn("'nurture'", body)
+        self.assertIn("taskReturnDue(", body)
+        self.assertNotIn("innerHTML", body)
+
+    def test_after_stage_change_cancel_keeps_lead_without_task(self):
+        body = self._after_stage_body()
+        self.assertLess(body.index("if(!v)return"), body.index("createTask("))
+
+    def test_bdr_card_has_heading_and_no_innerhtml_for_task_text(self):
+        with open(os.path.join(WEB, "index.html"), encoding="utf-8") as f:
+            html = f.read()
+        card = html[html.index('id="bdrCard"'):][:900]
+        self.assertIn("<h2>", card)
+        self.assertIn('id="bdrRange"', card)
+        self.assertIn("aria-label=", card)
+        src = app()
+        body = src[src.index("function renderBdr"):]
+        body = body[:body.index("\n}\n")]
+        self.assertNotIn("innerHTML", body)
+        self.assertIn("taskMetrics(", body)
+
+    def test_suggestion_after_completion_ignores_already_done_task(self):
+        src = app()
+        body = src[src.index("async function completeTaskUi"):]
+        body = body[:body.index("\n}\n")]
+        self.assertIn("startedAt", body)
+        self.assertIn("offerSuggestion(r,l,r.outcome)", body)
+
+    def test_findings_delete_buttons_exist_with_labels(self):
+        with open(os.path.join(WEB, "index.html"), encoding="utf-8") as f:
+            html = f.read()
+        self.assertRegex(html, r'<button[^>]*id="findingsDelete"[^>]*>\s*Apagar selecionados')
+        self.assertRegex(html, r'<button[^>]*id="findingsDeleteAll"[^>]*>\s*Esvaziar esta aba')
+
+    def test_findings_delete_only_on_approved_and_discarded_tabs(self):
+        src = app()
+        body = src[src.index("function renderFindings"):][:2600]
+        self.assertIn("$('findingsDelete').hidden=fTab==='novo'", body)
+        self.assertIn("$('findingsDeleteAll').hidden=fTab==='novo'", body)
+
+    def _delete_body(self):
+        src = app()
+        body = src[src.index("async function deleteFindings"):]
+        return body[:body.index("\n}\n")]
+
+    def test_findings_delete_asks_confirmation_before_request(self):
+        body = self._delete_body()
+        self.assertLess(body.index("askConfirm("), body.index("api('DELETE'"))
+        self.assertIn("danger:true", body)
+
+    def test_findings_delete_all_sends_status_and_search(self):
+        body = self._delete_body()
+        self.assertIn("status:fTab", body)
+        self.assertIn("Number(fSearch)", body)
+
+    def test_search_history_rows_have_delete_button_except_running(self):
+        src = app()
+        body = src[src.index("function renderSearches"):]
+        body = body[:body.index("\n}\n")]
+        self.assertIn("data-delete-search", body)
+        self.assertIn("running", body[body.index("data-delete-search") - 300:body.index("data-delete-search")])
+
+    def test_search_delete_asks_confirmation_and_escapes_text(self):
+        src = app()
+        body = src[src.index("$('searchHistory').addEventListener('click'"):][:1200]
+        self.assertLess(body.index("askConfirm("), body.index("api('DELETE'"))
+        row = src[src.index("function renderSearches"):]
+        row = row[:row.index("\n}\n")]
+        self.assertIn("aria-label", row)
+        self.assertIn("esc(t('Apagar busca')+': '+s.text)", row[row.index("data-delete-search"):])
+
+    def _history_body(self):
+        src = app()
+        body = src[src.index("function renderHistory"):]
+        return body[:body.index("\n}\n")]
+
+    def test_history_items_have_edit_and_delete_buttons_with_labels(self):
+        body = self._history_body()
+        self.assertIn('data-hist-act="edit"', body)
+        self.assertIn('data-hist-act="delete"', body)
+        self.assertIn("aria-label", body)
+        self.assertIn("esc(", body)
+
+    def test_history_edit_uses_index_not_position_in_list(self):
+        src = app()
+        body = src[src.index("$('historyList').addEventListener('click'"):][:1800]
+        self.assertIn("dataset.histIndex", body)
+        self.assertNotIn("indexOf(", body)
+        self.assertIn("i.index", self._history_body())
+
+    def test_history_edit_rejects_empty_text(self):
+        src = app()
+        body = src[src.index("$('historyList').addEventListener('click'"):][:1800]
+        self.assertIn("validate", body)
+
+    def test_reset_card_is_labeled(self):
+        with open(os.path.join(WEB, "index.html"), encoding="utf-8") as f:
+            html = f.read()
+        card = html[html.index('id="resetCard"'):][:900]
+        self.assertIn("<h2>", card)
+        self.assertRegex(card, r'<button[^>]*id="resetBtn"[^>]*>\s*Apagar todos os leads, tarefas, achados e buscas')
+
+    def test_reset_requires_typed_word_before_request(self):
+        src = app()
+        body = src[src.index("$('resetBtn').onclick"):][:1800]
+        self.assertLess(body.index("t('APAGAR')"), body.index("api('POST','/api/reset'"))
+        self.assertIn("confirm:true", body)
+        self.assertIn("location.reload()", body)
+
+    def test_funnel_save_sends_moves_in_one_request(self):
+        src = app()
+        body = src[src.index("$('funnelForm').addEventListener('submit'"):][:2200]
+        self.assertIn("moves", body)
+        self.assertNotIn("commit(", body)          # mover leads e salvar o funil e uma operacao so, no servidor
+        self.assertIn("addStage(fnDraft,t('Nova etapa'),funnel.stages.map(s=>s.key))", src)   # chaves ja usadas nao voltam
+
+    def test_funnel_card_has_labeled_controls(self):
+        with open(os.path.join(WEB, "index.html"), encoding="utf-8") as f:
+            html = f.read()
+        card = html[html.index('id="funnelCard"'):]
+        card = card[:card.index('id="profileCard"')]
+        for ident in ("fnList", "fnAdd", "fnReset", "fnSave", "fnError"):
+            self.assertIn(f'id="{ident}"', card)
+        self.assertRegex(card, r'id="fnError"[^>]*role="alert"')
+        for btn in re.findall(r"<button[^>]*>([^<]*)</button>", card):
+            self.assertTrue(btn.strip())
+        src = app()
+        body = src[src.index("function drawFunnelList"):][:3000]
+        self.assertGreaterEqual(body.count("aria-label"), 2)        # campos de nome e botoes (subir, descer, remover) ficam rotulados
+        self.assertNotIn("innerHTML", body)                         # nome de etapa e texto do usuario: so textContent/value
 
     def test_onboarding_dialog_has_five_steps(self):
         with open(os.path.join(WEB, "index.html"), encoding="utf-8") as f:

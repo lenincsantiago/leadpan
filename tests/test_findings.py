@@ -15,7 +15,7 @@ class FindingsTest(unittest.TestCase):
         l = finding_to_lead(F, SEARCH, "lead_x")
         self.assertEqual((l["id"], l["name"], l["niche"], l["phone"], l["email"]), ("lead_x", "Agência Falsa Um", "Agência de viagens", "(00) 90000-1001", "um@exemplo.invalid"))
         self.assertEqual((l["website"], l["googleRating"], l["googleReviews"], l["mapsUrl"]), ("https://um.exemplo.invalid", 4.8, 120, "https://www.google.com/maps?cid=111"))
-        self.assertEqual((l["siteStatus"], l["status"], l["temperature"], l["tags"]), ("TEM_SITE", "Novo", "FRIO", []))
+        self.assertEqual((l["siteStatus"], l["status"], l["temperature"], l["tags"]), ("TEM_SITE", "suspect", "FRIO", []))
         self.assertEqual(l["bairro"], "Centro")
         self.assertIn("Endereço: Rua Falsa, 10 - Centro, Cidade Falsa - XX", l["notes"])
         self.assertEqual((l["placeId"], l["cid"]), ("PID-1", "111"))
@@ -24,6 +24,10 @@ class FindingsTest(unittest.TestCase):
         self.assertEqual(h[0]["text"], "Achado em busca: agências de viagens em Cidade Falsa")
         for k in ("value", "proposalValue", "followUpDate", "nextAction", "extra"):
             self.assertEqual(l[k], "")
+
+    def test_finding_to_lead_uses_given_status(self):
+        l = finding_to_lead({"name": "Falso"}, {"text": "x", "city": "y"}, "lead_1", status="triagem")
+        self.assertEqual(l["status"], "triagem")
 
     def test_finding_to_lead_without_site_or_phone(self):
         f = dict(F, website="", phone="", email="", rating="", reviews="", address="Rua Quatro, 4", cid="", place_id="")

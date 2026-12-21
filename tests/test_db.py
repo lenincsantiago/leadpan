@@ -113,11 +113,11 @@ class StoreTest(unittest.TestCase):
         self.store.backup(dest, stamp="20260105-230000")
         self.assertEqual(len(os.listdir(dest)), 2)
 
-    def test_user_version_is_2(self):
+    def test_user_version_is_4(self):
         import sqlite3
         con = sqlite3.connect(self.path)
         self.addCleanup(con.close)
-        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 2)
+        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 4)
 
 
 if __name__ == "__main__":
