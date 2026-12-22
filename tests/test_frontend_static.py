@@ -345,6 +345,40 @@ class FrontendStaticTest(unittest.TestCase):
         self.assertIn("confirm:true", body)
         self.assertIn("location.reload()", body)
 
+    def test_task_server_messages_are_translatable_in_the_ui(self):
+        import json
+        with open(os.path.join(os.path.dirname(WEB), "leadpan", "tasks.py"), encoding="utf-8") as f:
+            py = f.read()
+        msgs = set(re.findall(r'TaskError\([^,]+, "([^"{]+)"\)', py)) | {"texto maior que 1000 caracteres", "lead inexistente",
+                                                                        "tarefa inexistente", "tarefa ja concluida"}
+        src = app()
+        table = src[src.index("const SERVER_MSGS="):][:2500]
+        table = table[:table.index("];")]
+        with open(os.path.join(WEB, "locales", "en-US.json"), encoding="utf-8") as f:
+            en = json.load(f)
+        for m in msgs:
+            self.assertIn(f"tk('{m}')", table, m)
+            self.assertIn(m, en, m)
+
+    def test_error_text_does_not_show_portuguese_to_english_users(self):
+        src = app()
+        body = src[src.index("function errText"):]
+        body = body[:body.index("\n}\n")]
+        self.assertIn("'pt-BR'", body)
+        for call in ("errText(e,t('Não foi possível salvar a tarefa.'))", "errText(err,t('Não foi possível salvar o funil.'))"):
+            self.assertIn(call, src)
+
+    def test_focus_returns_to_the_list_after_history_search_and_task_actions(self):
+        src = app()
+        self.assertIn("function focusAfter(", src)
+        hist = src[src.index("$('historyList').addEventListener('click'"):][:1800]
+        self.assertIn("focusAfter($('historyList')", hist)
+        search = src[src.index("$('searchHistory').addEventListener('click'"):][:900]
+        self.assertIn("focusAfter($('searchHistory')", search)
+        task = src[src.index("async function afterTaskChange"):]
+        task = task[:task.index("\n}\n")]
+        self.assertIn("focusAfter($('taskList')", task)
+
     def test_funnel_save_sends_moves_in_one_request(self):
         src = app()
         body = src[src.index("$('funnelForm').addEventListener('submit'"):][:2200]

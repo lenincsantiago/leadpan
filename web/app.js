@@ -95,6 +95,22 @@ function askDialog({title,message='',fields=[],ok='OK',danger=false,buttons,vali
 }
 const askConfirm=(message,opts={})=>askDialog({message,...opts}).then(r=>r===true);
 
+// Mensagens de erro do servidor (em português) que a tela sabe traduzir; as demais viram a frase genérica em inglês.
+const SERVER_MSGS=[tk('esperado uma data AAAA-MM-DD'),tk('data inexistente'),tk('esperado HH:MM ou vazio'),tk('esperado um texto'),tk('texto maior que 1000 caracteres'),
+  tk('tipo desconhecido'),tk('resultado não pertence a este tipo de tarefa'),tk('esperado um objeto'),tk('esperado o id do lead'),tk('esperado um objeto com ao menos um campo'),
+  tk('campo não editável'),tk('lead inexistente'),tk('tarefa inexistente'),tk('tarefa ja concluida')
+];
+// Depois de refazer uma lista, o botão que tinha o foco some: devolve o foco ao primeiro botão da lista (ou ao `fallback`).
+function focusAfter(list,fallback){
+  if(document.activeElement&&document.activeElement!==document.body)return;   // o foco não se perdeu: não mexe
+  (list.querySelector('button')||fallback).focus();
+}
+function errText(e,fallback){
+  const raw=(e&&e.detail||'').replace(/^[A-Za-z]+: /,'');
+  if(loc()==='pt-BR')return e&&e.detail||fallback;
+  const tr=raw?t(raw):raw;
+  return tr&&tr!==raw?tr:fallback;
+}
 async function api(method,path,body,extraHeaders){
   const headers={...(body===undefined?{}:{'Content-Type':'application/json'}),...(extraHeaders||{})};
   const r=await fetch(path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});
@@ -796,6 +812,8 @@ $('historyList').addEventListener('click',async e=>{
     l.history.splice(Number(b.dataset.histIndex),1);
   }
   renderHistory(l);
+  renderDashboard();
+  focusAfter($('historyList'),$('historyText'));
   await commit(b.dataset.histAct==='edit'?t('Contato atualizado.'):t('Contato excluído.'));
 });
 
@@ -872,13 +890,13 @@ async function refreshLeadTasks(id){
 
 async function taskRequest(method,path,body){
   try{return await api(method,path,body)}
-  catch(e){notify(e.detail||t('Não foi possível salvar a tarefa.'));return null}
+  catch(e){notify(errText(e,t('Não foi possível salvar a tarefa.')));return null}
 }
 async function afterTaskChange(l,message,hadTask=false){
   syncSchedule(l,hadTask);
   render();
   renderDashboard();
-  if(editingId===String(l.id)){renderTasksPanel(l);syncFormSchedule(l)}
+  if(editingId===String(l.id)){renderTasksPanel(l);syncFormSchedule(l);focusAfter($('taskList'),$('addTaskBtn'))}
   await commit(message);
 }
 async function createTask(l,fields,message){
@@ -1539,7 +1557,7 @@ $('searchForm').addEventListener('submit',async e=>{
   }catch(x){
     if(x.status===503)err.innerHTML=esc(t('O kit do scraper não foi encontrado.'))+' <a href="#/config">'+esc(t('Abrir Configurações'))+'</a>';
     else if(x.status===409)err.textContent=t('Já existe uma busca em andamento. Espere terminar ou cancele.');
-    else if(x.status===400)err.textContent=t('Confira os campos da busca.')+' '+x.detail;
+    else if(x.status===400)err.textContent=t('Confira os campos da busca.')+(loc()==='pt-BR'?' '+x.detail:'');
     else err.textContent=t('Não foi possível iniciar a busca.');
   }
 });
@@ -1550,6 +1568,7 @@ $('searchHistory').addEventListener('click',async e=>{
   try{await api('DELETE','/api/searches/'+b.dataset.deleteSearch);notify(t('Busca apagada.'))}
   catch(x){notify(x.status===409?t('A busca está em andamento: cancele antes de apagar.'):t('Não foi possível concluir a ação.'))}
   await loadSearches();refreshFindingsBadge();
+  focusAfter($('searchHistory'),$('searchBtn'));
 });
 $('searchCurrent').addEventListener('click',async e=>{
   const b=e.target.closest('[data-cancel]');
@@ -1914,7 +1933,7 @@ $('funnelForm').addEventListener('submit',async e=>{
     renderFunnelCard(true);renderStageOptions();render();
     notify(t('Funil salvo.'));
   }catch(err){
-    $('fnError').textContent=err.detail||t('Não foi possível salvar o funil.');
+    $('fnError').textContent=errText(err,t('Não foi possível salvar o funil.'));
   }finally{$('fnSave').disabled=false}
 });
 
@@ -1976,7 +1995,7 @@ async function finishOnboarding(){
     if(obMode==='first')location.hash='#/buscar';
     notify(t('Perfil salvo.'));
   }catch(e){
-    $('obError').textContent=e.detail||t('Não foi possível salvar o perfil.');
+    $('obError').textContent=errText(e,t('Não foi possível salvar o perfil.'));
   }finally{$('obNext').disabled=false}
 }
 $('obNext').onclick=obNext;
