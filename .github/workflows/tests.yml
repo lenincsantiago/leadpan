@@ -25,3 +25,32 @@ jobs:
           node-version: "20"
       - name: Run tests
         run: python3 -m unittest
+
+  install:
+    # Instala o pacote como um usuário faria (pip, fora do código-fonte) e abre o servidor de verdade.
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install the package in a clean venv
+        shell: bash
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          if [ "$RUNNER_OS" = "Windows" ]; then PY="$RUNNER_TEMP/venv/Scripts/python.exe"; else PY="$RUNNER_TEMP/venv/bin/python"; fi
+          echo "PY=$PY" >> "$GITHUB_ENV"
+          "$PY" -m pip install .
+      - name: leadpan --version
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then "$RUNNER_TEMP/venv/Scripts/leadpan.exe" --version; else "$RUNNER_TEMP/venv/bin/leadpan" --version; fi
+      - name: Smoke test the installed package
+        shell: bash
+        # Do diretório do runner, para provar que usa o pacote instalado e não o código-fonte.
+        run: cd "$RUNNER_TEMP" && "$PY" -I "$GITHUB_WORKSPACE/tests/smoke_installed.py"

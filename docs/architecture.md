@@ -4,6 +4,8 @@
 
 O Leadpan é um app **local**: um servidor Python da biblioteca padrão, um banco SQLite e telas em HTML, CSS e JavaScript puros. Sem frameworks e sem etapa de build. Tudo roda no computador da pessoa.
 
+**Pastas e instalação.** O pacote instalado (`pipx`) leva as telas e os perfis para dentro de si (`leadpan/web` e `leadpan/profile_files`, mapeadas no `pyproject.toml`); rodando do código-fonte elas ficam em `web/` e `profiles/`. `leadpan/paths.py` acha as duas pastas nos dois casos e escolhe a pasta de dados: `data/` ao lado do código-fonte, ou a pasta do usuário quando instalado. Ver [install.md](install.md).
+
 ```
 Navegador (web/) <-- API JSON local --> Servidor Python (leadpan/) <--> SQLite (data/leadpan.db)
                                               |
@@ -66,6 +68,8 @@ Escuta só em `127.0.0.1`; verificação de `Host` e `Origin`; página com CSP r
 ## English
 
 Leadpan is a **local** app: a Python standard-library server, a SQLite database and screens in plain HTML, CSS and JavaScript. No frameworks and no build step. Everything runs on the user's computer.
+
+**Folders and install.** The installed package (`pipx`) carries the screens and profiles inside itself (`leadpan/web` and `leadpan/profile_files`, mapped in `pyproject.toml`); running from source they stay in `web/` and `profiles/`. `leadpan/paths.py` finds both folders in either case and picks the data folder: `data/` next to the source, or the user's own folder when installed. See [install.md](install.md).
 
 ```
 Browser (web/) <-- local JSON API --> Python server (leadpan/) <--> SQLite (data/leadpan.db)

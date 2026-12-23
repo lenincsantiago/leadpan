@@ -14,6 +14,37 @@ class CliTest(unittest.TestCase):
         a = parse_args([])
         self.assertEqual((a.port, a.no_browser), (8765, False))
 
+    def test_version_flag_prints_version_and_exits_zero(self):
+        import leadpan
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as cm:
+            parse_args(["--version"])
+        self.assertEqual(cm.exception.code, 0)
+        self.assertEqual(out.getvalue().strip(), f"leadpan {leadpan.__version__}")
+
+    def test_startup_line_shows_data_dir(self):
+        out = io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(out):
+            import threading, unittest.mock as mock
+            with mock.patch("leadpan.__main__.make_server") as ms:
+                ms.return_value.server_address = ("127.0.0.1", 1)
+                ms.return_value.serve_forever.side_effect = KeyboardInterrupt
+                main(["--no-browser", "--port", "0", "--data-dir", tmp])
+            self.assertIn(f"Dados em: {tmp}", out.getvalue())
+
+    def test_newer_database_gives_clear_message_and_returns_1(self):
+        import sqlite3
+        err = io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stderr(err):
+            Store(os.path.join(tmp, "leadpan.db"))
+            con = sqlite3.connect(os.path.join(tmp, "leadpan.db"))
+            con.execute("PRAGMA user_version = 99")
+            con.commit()
+            con.close()
+            rc = main(["--no-browser", "--port", "0", "--data-dir", tmp])
+        self.assertEqual(rc, 1)
+        self.assertIn("mais nova", err.getvalue())
+
     def test_port_in_use_returns_1_with_message(self):
         s = socket.socket()
         self.addCleanup(s.close)

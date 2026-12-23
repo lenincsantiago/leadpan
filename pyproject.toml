@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "leadpan"
+description = "Leadpan: prospeccao de clientes local (CRM com funil, tarefas e busca no Google Maps)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+dynamic = ["version"]
+
+[project.scripts]
+leadpan = "leadpan.__main__:main"
+
+[tool.setuptools]
+# As telas e os perfis ficam em web/ e profiles/ no codigo-fonte; no pacote instalado viram leadpan/web e leadpan/profile_files.
+packages = ["leadpan", "leadpan.web", "leadpan.profile_files"]
+include-package-data = false
+
+[tool.setuptools.package-dir]
+leadpan = "leadpan"
+"leadpan.web" = "web"
+"leadpan.profile_files" = "profiles"
+
+[tool.setuptools.package-data]
+"leadpan.web" = ["**/*"]
+"leadpan.profile_files" = ["**/*"]
+
+[tool.setuptools.dynamic]
+version = { attr = "leadpan.__version__" }

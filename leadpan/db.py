@@ -38,6 +38,13 @@ class FunnelInUse(Exception):
         self.n = n
 
 
+SCHEMA_VERSION = 4
+
+
+class NewerDatabase(Exception):
+    """O banco foi gravado por uma versao do Leadpan mais nova que esta: nao mexer nele."""
+
+
 class Store:
     def __init__(self, path: str):
         self.path = path
@@ -45,6 +52,8 @@ class Store:
         os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
         with closing(self._con()) as con:
             version = con.execute("PRAGMA user_version").fetchone()[0]
+        if version > SCHEMA_VERSION:
+            raise NewerDatabase(version)
         with closing(self._con()) as con, con:
             con.execute("CREATE TABLE IF NOT EXISTS leads (id TEXT PRIMARY KEY, data TEXT NOT NULL)")
             con.execute("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT)")

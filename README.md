@@ -15,19 +15,22 @@ Sistema de prospecção de clientes que roda **no seu computador**: busca empres
 
 ## Como usar
 
-Requisito: Python 3 (testado com Python 3.14).
+Requisito: Python 3.10 ou mais novo (testado até o 3.14).
 
 ```bash
-git clone https://github.com/lenincsantiago/leadpan.git
-cd leadpan
-python3 -m leadpan
+pipx install git+https://github.com/lenincsantiago/leadpan
+leadpan
 ```
+
+Não tem o `pipx`? Veja o [guia de instalação](docs/install.md) (uma linha para cada sistema). Para atualizar: `pipx upgrade leadpan`. Para ver a versão: `leadpan --version`.
 
 O Leadpan abre no navegador em `http://127.0.0.1:8765`. Opções: `--port N`, `--data-dir PASTA`, `--no-browser`.
 
+**Rodar do código-fonte** (para contribuir): `git clone https://github.com/lenincsantiago/leadpan.git`, entre na pasta e rode `python3 -m leadpan`. Aí os dados ficam em `data/`, ao lado do código.
+
 Na primeira abertura ele faz poucas perguntas (seu nome, ramo, como vende, meta e cidade) e monta o seu perfil. Você pode mudar tudo depois, em **Configurações → Perfil**.
 
-- **Seus dados** ficam em `data/leadpan.db`, com uma cópia automática por dia em `data/backups/` (as 7 últimas).
+- **Seus dados** ficam numa pasta sua, fora do programa (no Linux `~/.local/share/leadpan`; os outros sistemas estão no [guia](docs/install.md)), em `leadpan.db`, com uma cópia automática por dia em `backups/` (as 7 últimas). Atualizar o Leadpan não apaga nada. Rodando do código-fonte, a pasta é `data/`.
 - **Importar um backup:** botão "Restaurar backup" (JSON) ou "Importar CSV".
 - **Idioma:** menu no topo (Português do Brasil ou English US). O idioma das mensagens enviadas aos leads é do perfil.
 - As pastas `data/` e `private/` e os arquivos `*.db` **não vão para o git** (veja `.gitignore`).
@@ -81,19 +84,22 @@ Customer prospecting that runs **on your own computer**: Google Maps business se
 
 ## Usage
 
-Requirement: Python 3 (tested with Python 3.14).
+Requirement: Python 3.10 or newer (tested up to 3.14).
 
 ```bash
-git clone https://github.com/lenincsantiago/leadpan.git
-cd leadpan
-python3 -m leadpan
+pipx install git+https://github.com/lenincsantiago/leadpan
+leadpan
 ```
+
+No `pipx`? See the [install guide](docs/install.md) (one line per system). To update: `pipx upgrade leadpan`. To see the version: `leadpan --version`.
 
 Leadpan opens in your browser at `http://127.0.0.1:8765` (options: `--port N`, `--data-dir DIR`, `--no-browser`).
 
+**Run from source** (to contribute): `git clone https://github.com/lenincsantiago/leadpan.git`, enter the folder and run `python3 -m leadpan`. Your data then lives in `data/`, next to the code.
+
 On first run it asks a few questions (your name, field, how you sell, goal and city) and builds your profile. You can change everything later in **Settings → Profile**.
 
-- **Your data** lives in `data/leadpan.db`, with one automatic copy per day in `data/backups/` (the last 7).
+- **Your data** lives in a folder of yours, outside the program (on Linux `~/.local/share/leadpan`; other systems are in the [guide](docs/install.md)), in `leadpan.db`, with one automatic copy per day in `backups/` (the last 7). Updating Leadpan deletes nothing. Running from source, the folder is `data/`.
 - **Import a backup:** "Restore backup" (JSON) or "Import CSV".
 - **Language:** menu at the top (Português do Brasil or English US). The language of the messages sent to leads belongs to the profile.
 - `data/`, `private/` and `*.db` files **are not committed to git** (see `.gitignore`).

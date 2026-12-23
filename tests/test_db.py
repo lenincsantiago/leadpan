@@ -120,5 +120,22 @@ class StoreTest(unittest.TestCase):
         self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 4)
 
 
+class NewerDatabaseTest(unittest.TestCase):
+    def test_database_from_a_newer_version_is_refused_untouched(self):
+        import sqlite3
+        from leadpan.db import NewerDatabase
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "leadpan.db")
+            Store(path)
+            con = sqlite3.connect(path)
+            con.execute("PRAGMA user_version = 99")
+            con.commit()
+            con.close()
+            before = open(path, "rb").read()
+            with self.assertRaises(NewerDatabase):
+                Store(path)
+            self.assertEqual(open(path, "rb").read(), before)      # nada foi gravado no banco
+
+
 if __name__ == "__main__":
     unittest.main()
