@@ -56,6 +56,9 @@ def prepare(args):
 
 
 def main(argv=None) -> int:
+    for stream in (sys.stdout, sys.stderr):    # saida redirecionada no Windows e cp1252: caractere sem par vira "?" em vez de derrubar
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
     args = parse_args(sys.argv[1:] if argv is None else argv)
     try:
         srv = prepare(args)

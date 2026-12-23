@@ -45,6 +45,20 @@ class CliTest(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertIn("mais nova", err.getvalue())
 
+    def test_startup_survives_a_console_that_cannot_encode_the_data_dir(self):
+        # Windows com a saida redirecionada usa cp1252: um caminho com outro alfabeto nao pode derrubar a abertura
+        import unittest.mock as mock
+        raw = io.BytesIO()
+        stdout = io.TextIOWrapper(raw, encoding="cp1252", errors="strict")
+        with tempfile.TemporaryDirectory() as tmp, mock.patch("sys.stdout", stdout), mock.patch("leadpan.__main__.make_server") as ms:
+            ms.return_value.server_address = ("127.0.0.1", 1)
+            ms.return_value.serve_forever.side_effect = KeyboardInterrupt
+            data = os.path.join(tmp, "дані")
+            rc = main(["--no-browser", "--port", "0", "--data-dir", data])
+        stdout.flush()
+        self.assertEqual(rc, 0)
+        self.assertIn(b"Dados em:", raw.getvalue())
+
     def test_port_in_use_returns_1_with_message(self):
         s = socket.socket()
         self.addCleanup(s.close)

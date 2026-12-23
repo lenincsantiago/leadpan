@@ -30,7 +30,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         data = os.path.join(tmp, "dados com espaço")
         proc = subprocess.Popen([exe, "--no-browser", "--port", "0", "--data-dir", data], stdout=subprocess.PIPE,
-                                stderr=subprocess.STDOUT, text=True, encoding="utf-8", env={**os.environ, "PYTHONUNBUFFERED": "1"})
+                                stderr=subprocess.STDOUT, text=True, encoding="utf-8", env={**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8"})
         try:
             first = proc.stdout.readline()
             m = re.search(r"http://127\.0\.0\.1:\d+", first)
