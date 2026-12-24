@@ -76,7 +76,9 @@ td:nth-child(n+3):not(:last-child):not(.wrapok) { white-space: nowrap; }
 .kanban-card .k-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
 .kanban-card .k-next.is-due { color: var(--negative); font-weight: 600; }
 .kanban-card .k-value { margin-top: 8px; font-weight: 500; font-variant-numeric: tabular-nums; }
-.kanban-stage-select { width: 100%; margin-top: 8px; min-height: 28px; font-size: var(--fs-small); }
+.kanban-card .k-actions { display: flex; gap: 6px; margin-top: 8px; }
+.kanban-stage-select { flex: 1; min-width: 0; min-height: 28px; font-size: var(--fs-small); }
+.kanban-card .k-maps { flex: none; min-height: 28px; padding: 0 8px; font-size: var(--fs-small); }
 .kanban-empty { padding: 12px 8px; text-align: center; font-size: var(--fs-small); color: var(--muted); }
 
 /* ---- janelas */

@@ -203,6 +203,16 @@ class FrontendStaticTest(unittest.TestCase):
         body = src[src.index("async function offerSuggestion"):]
         return body[:body.index("\n}\n")]
 
+    def test_funnel_card_has_named_maps_button(self):
+        src = app()
+        card = src[src.index("function renderKanban"):]
+        card = card[:card.index("\n}\n")]
+        self.assertIn('data-act="maps"', card)
+        self.assertIn("Abrir {name} no Google Maps", card)
+        # o clique no botao e tratado antes do clique do cartao (que abre a ficha)
+        click = src[src.index("document.addEventListener('click'"):]
+        self.assertLess(click.index("button[data-act]"), click.index("[data-card-id]"))
+
     def test_offer_suggestion_uses_task_suggestion_and_no_innerhtml(self):
         body = self._offer_body()
         self.assertIn("taskSuggestion(", body)
