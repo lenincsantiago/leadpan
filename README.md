@@ -6,12 +6,9 @@ Sistema de prospecção de clientes que roda **no seu computador**: busca empres
 
 ## Telas
 
-![Primeira abertura: o Leadpan pergunta o ramo e monta o perfil](docs/screenshots/pt-BR/1-primeira-abertura.png)
 ![Painel com metas, funil e próximos passos](docs/screenshots/pt-BR/2-painel.png)
-![Lista de leads com pontuação de prioridade](docs/screenshots/pt-BR/3-leads.png)
 ![Funil de vendas em colunas](docs/screenshots/pt-BR/4-funil.png)
 ![Buscar empresas e aprovar os achados](docs/screenshots/pt-BR/5-buscar-achados.png)
-![Tela do perfil de prospecção](docs/screenshots/pt-BR/6-perfil.png)
 
 ## Como usar
 
@@ -75,12 +72,9 @@ Customer prospecting that runs **on your own computer**: Google Maps business se
 
 ## Screenshots
 
-![First run: Leadpan asks about your field and builds your profile](docs/screenshots/en-US/1-primeira-abertura.png)
 ![Dashboard with goals, funnel and next steps](docs/screenshots/en-US/2-painel.png)
-![Lead list with priority score](docs/screenshots/en-US/3-leads.png)
 ![Sales funnel in columns](docs/screenshots/en-US/4-funil.png)
 ![Search for businesses and approve the findings](docs/screenshots/en-US/5-buscar-achados.png)
-![Prospecting profile screen](docs/screenshots/en-US/6-perfil.png)
 
 ## Usage
 
